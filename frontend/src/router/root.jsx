@@ -1,7 +1,9 @@
 import { lazy, Suspense } from 'react'
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
+import AppRoot from '../layouts/AppRoot'
 import ErrorPage from '../pages/ErrorPage'
 import NotFoundPage from '../pages/NotFoundPage'
+import { isApp } from '../util/appUtil'
 import adminRouter from './adminRouter'
 import customerRouter from './customerRouter'
 import driverRouter from './driverRouter'
@@ -25,7 +27,8 @@ const AdminLayout = lazy(() => import('../layouts/AdminLayout'))
 const routes = [
   {
     path: '',
-    element: <Suspense fallback={Loading}><Main /></Suspense>,
+    // 앱(JIMGO 기사)은 소개 화면 없이 기사 홈으로 (로그인 전이면 RequireAuth가 로그인 화면으로 보낸다)
+    element: isApp ? <Navigate to="/driver" replace /> : <Suspense fallback={Loading}><Main /></Suspense>,
   },
   {
     path: 'login',
@@ -69,6 +72,7 @@ const routes = [
 ]
 
 // 최상위 경로 하나로 감싼다: 어느 화면에서 오류가 나도 errorElement(ErrorPage)가 받는다
-const root = createBrowserRouter([{ errorElement: <ErrorPage />, children: routes }])
+// AppRoot: 웹은 화면만 그리고, 앱(JIMGO 기사)은 휴대폰 뒤로 버튼을 처리한다
+const root = createBrowserRouter([{ element: <AppRoot />, errorElement: <ErrorPage />, children: routes }])
 
 export default root
