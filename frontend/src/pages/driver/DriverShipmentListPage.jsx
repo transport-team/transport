@@ -102,12 +102,15 @@ const DriverShipmentListPage = () => {
 
   return (
     <section className="grid gap-4">
-      <h1 className="text-xl font-bold">운송 요청 목록</h1>
-
+      {/* 제목 · 설명은 웹에서만 — 앱(JIMGO 기사)은 아래 탭이 화면 이름을 알려 준다 */}
       {!isApp && (
-        <p className="text-sm text-gray-600">
-          현재 지원 가능한 운송 요청을 확인할 수 있습니다.
-        </p>
+        <>
+          <h1 className="text-xl font-bold">운송 요청 목록</h1>
+
+          <p className="text-sm text-gray-600">
+            현재 지원 가능한 운송 요청을 확인할 수 있습니다.
+          </p>
+        </>
       )}
 
 

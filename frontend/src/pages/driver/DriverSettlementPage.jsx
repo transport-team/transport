@@ -244,17 +244,17 @@ const DriverSettlementPage = () => {
 
     return (
         <div className="mx-auto w-full max-w-6xl py-4 sm:py-6">
-            {/* 페이지 제목 */}
-            <div className="mb-8">
-                <h1 className="text-2xl font-bold text-gray-900">
-                    월별 정산 내역
-                </h1>
-                {!isApp && (
+            {/* 페이지 제목 — 웹에서만 (앱은 아래 탭이 화면 이름을 알려 준다) */}
+            {!isApp && (
+                <div className="mb-8">
+                    <h1 className="text-2xl font-bold text-gray-900">
+                        월별 정산 내역
+                    </h1>
                     <p className="mt-2 text-sm text-gray-500">
                         배송 완료 건수 · 운임 합계와 받은 평점 · 리뷰를 확인할 수 있습니다.
                     </p>
-                )}
-            </div>
+                </div>
+            )}
 
             {/* 평균 평점 · 리뷰 (DRV-07) */}
             <div className="mb-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">

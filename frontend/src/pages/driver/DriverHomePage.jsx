@@ -395,40 +395,69 @@ const DriverHomePage = () => {
     }
   }
 
+  // 일정 상태 범례 — 웹은 달력 위, 앱(JIMGO 기사)은 달력 아래 (휴무 · 근무시간 변경도 칸 안과 같은 원)
+  const scheduleLegend = (
+    <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-gray-600 sm:gap-x-4 sm:text-sm">
+      <div className="flex items-center gap-2">
+        <span className="h-4 w-4 rounded-full bg-green-500" />
+        신청 대기
+      </div>
+
+      <div className="flex items-center gap-2">
+        <span className="h-4 w-4 rounded-full bg-blue-500" />
+        배차 확정 · 진행 중
+      </div>
+
+      <div className="flex items-center gap-2">
+        <span className="h-4 w-4 rounded-full bg-purple-500" />
+        배송 완료
+      </div>
+
+      <div className="flex items-center gap-2">
+        <span className={isApp ? 'h-4 w-4 rounded-full bg-slate-400' : 'h-4 w-4 rounded bg-slate-300'} />
+        휴무일
+      </div>
+
+      <div className="flex items-center gap-2">
+        <span className={isApp ? 'h-4 w-4 rounded-full border-2 border-emerald-500 bg-white' : 'h-4 w-4 rounded border border-emerald-300 bg-emerald-100'} />
+        근무시간 변경 (기본 월~토 09~18시)
+      </div>
+    </div>
+  )
+
   return (
     <section className="grid min-w-0 gap-5 sm:gap-6">
 
-      {/* 페이지 제목 */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            기사 홈
-          </h1>
-          {/* 앱(JIMGO 기사)은 설명 · 바로가기 버튼 없이 (아래 탭이 같은 역할) */}
-          {!isApp && (
+      {/* 페이지 제목 · 바로가기 — 웹에서만 (앱(JIMGO 기사)은 아래 탭이 화면 이름과 이동을 맡는다) */}
+      {!isApp && (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">
+              기사 홈
+            </h1>
             <p className="mt-2 text-sm text-gray-600">
               운송 요청과 배차 일정을 한눈에 관리할 수 있습니다.
             </p>
-          )}
-        </div>
+          </div>
 
-        {/* 마이페이지 및 월별 정산 이동 */}
-        <div className={`flex w-full gap-2 sm:w-auto ${isApp ? 'hidden' : ''}`}>
-          <Link
-            to="/driver/settlements"
-            className="flex h-10 min-w-0 flex-1 items-center justify-center rounded-xl border border-purple-200 bg-white px-3 text-center text-xs font-semibold text-purple-700 shadow-sm transition hover:border-purple-300 hover:bg-purple-50 sm:w-[138px] sm:flex-none sm:text-sm"
-          >
-            💰 월별 정산
-          </Link>
+          {/* 마이페이지 및 월별 정산 이동 */}
+          <div className="flex w-full gap-2 sm:w-auto">
+            <Link
+              to="/driver/settlements"
+              className="flex h-10 min-w-0 flex-1 items-center justify-center rounded-xl border border-purple-200 bg-white px-3 text-center text-xs font-semibold text-purple-700 shadow-sm transition hover:border-purple-300 hover:bg-purple-50 sm:w-[138px] sm:flex-none sm:text-sm"
+            >
+              💰 월별 정산
+            </Link>
 
-          <Link
-            to="/driver/me"
-            className="flex h-10 min-w-0 flex-1 items-center justify-center rounded-xl border border-gray-200 bg-white px-3 text-center text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 sm:w-[138px] sm:flex-none sm:text-sm"
-          >
-            👤 마이페이지
-          </Link>
+            <Link
+              to="/driver/me"
+              className="flex h-10 min-w-0 flex-1 items-center justify-center rounded-xl border border-gray-200 bg-white px-3 text-center text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 sm:w-[138px] sm:flex-none sm:text-sm"
+            >
+              👤 마이페이지
+            </Link>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 앱(JIMGO 기사): 오늘 현황 + 지금 처리할 운송 (웹의 메뉴 카드는 아래 탭과 겹친다) */}
       {isApp && (
@@ -507,13 +536,16 @@ const DriverHomePage = () => {
           </div>
 
           <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-start sm:gap-2">
-            <button
-              type="button"
-              onClick={moveToToday}
-              className="min-h-10 rounded-lg border border-gray-200 px-3 text-xs text-gray-600 hover:bg-gray-50"
-            >
-              오늘
-            </button>
+            {/* 앱(JIMGO 기사)은 '오늘' 버튼 없이 ‹ 월 › 만 */}
+            {!isApp && (
+              <button
+                type="button"
+                onClick={moveToToday}
+                className="min-h-10 rounded-lg border border-gray-200 px-3 text-xs text-gray-600 hover:bg-gray-50"
+              >
+                오늘
+              </button>
+            )}
 
             <button
               type="button"
@@ -537,33 +569,8 @@ const DriverHomePage = () => {
           </div>
         </div>
 
-        {/* 일정 상태 범례 */}
-        <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-gray-600 sm:gap-x-4 sm:text-sm">
-          <div className="flex items-center gap-2">
-            <span className="h-4 w-4 rounded-full bg-green-500" />
-            신청 대기
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="h-4 w-4 rounded-full bg-blue-500" />
-            배차 확정 · 진행 중
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="h-4 w-4 rounded-full bg-purple-500" />
-            배송 완료
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="h-4 w-4 rounded bg-slate-300" />
-            휴무일
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="h-4 w-4 rounded border border-emerald-300 bg-emerald-100" />
-            근무시간 변경 (기본 월~토 09~18시)
-          </div>
-        </div>
+        {/* 일정 상태 범례 — 웹은 달력 위 (앱은 달력 아래) */}
+        {!isApp && scheduleLegend}
 
         {/* 달력 */}
         <div className="mt-5 grid min-w-0 grid-cols-7 gap-0.5 sm:gap-2">
@@ -639,11 +646,14 @@ const DriverHomePage = () => {
                   {day}
                 </span>
 
-                {isToday && (
+                {/* 앱(JIMGO 기사)은 날짜 칸에 글자 없이 — 오늘은 날짜 숫자의 주황 원으로 (화면 읽기용 글자만 남김) */}
+                {isToday && (isApp ? (
+                  <span className="sr-only">오늘</span>
+                ) : (
                   <span className="mt-0.5 text-[10px] font-bold text-amber-700 sm:mt-1 sm:text-[11px]">
                     오늘
                   </span>
-                )}
+                ))}
 
                 <div className="mt-1 flex flex-wrap justify-center gap-0.5 sm:mt-2 sm:gap-1.5">
                   {pendingCount > 0 && (
@@ -666,16 +676,32 @@ const DriverHomePage = () => {
                       className="h-2.5 w-2.5 rounded-full bg-purple-500 shadow-sm sm:h-4 sm:w-4"
                     />
                   )}
+
+                  {/* 앱(JIMGO 기사): 휴무 · 근무시간 변경도 글자 대신 원 (변경은 신청 대기와 헷갈리지 않게 속이 빈 원) */}
+                  {isApp && isOff && (
+                    <span title="휴무" className="h-2.5 w-2.5 rounded-full bg-slate-400 shadow-sm sm:h-4 sm:w-4">
+                      <span className="sr-only">휴무</span>
+                    </span>
+                  )}
+
+                  {isApp && !isOff && isChangedWorkTime && (
+                    <span
+                      title={`근무시간 변경 ${hhmm(work.startTime)} ~ ${hhmm(work.endTime)}${work.overnight ? ' (다음 날)' : ''}`}
+                      className="h-2.5 w-2.5 rounded-full border-2 border-emerald-500 bg-white sm:h-4 sm:w-4"
+                    >
+                      <span className="sr-only">근무시간 변경</span>
+                    </span>
+                  )}
                 </div>
 
-                {isOff && (
+                {!isApp && isOff && (
                   <span className="mt-1 max-w-full rounded-md bg-slate-200 px-1 py-0.5 text-[10px] font-bold text-slate-700 sm:px-2 sm:py-1 sm:text-xs">
                     <span className="sm:hidden">휴무</span>
                     <span className="hidden sm:inline">{isDefaultOff(dateKey) && !offDays.includes(dateKey) ? '기본 휴무' : '휴무'}</span>
                   </span>
                 )}
 
-                {!isOff && isChangedWorkTime && (
+                {!isApp && !isOff && isChangedWorkTime && (
                   <span
                     title={`변경 근무 ${hhmm(work.startTime)} ~ ${hhmm(work.endTime)}${work.overnight ? ' (다음 날)' : ''}`}
                     className="mt-1 max-w-full rounded-md border border-emerald-200 bg-emerald-50 px-0.5 py-0.5 text-[10px] font-semibold text-emerald-700 sm:px-1.5 sm:text-[11px]"
@@ -688,6 +714,9 @@ const DriverHomePage = () => {
             )
           })}
         </div>
+
+        {/* 앱(JIMGO 기사)은 범례를 달력 아래에 */}
+        {isApp && scheduleLegend}
 
         {/* API 조회 상태 */}
         {loading && (
