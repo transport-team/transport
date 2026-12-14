@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">JIMGO 기사</string>
+    <string name="title_activity_main">JIMGO 기사</string>
+    <string name="package_name">com.transport.jimgo.driver</string>
+    <string name="custom_url_scheme">com.transport.jimgo.driver</string>
+</resources>

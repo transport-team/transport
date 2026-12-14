@@ -8,6 +8,7 @@ import {
 import StatusBadge from '../../components/common/StatusBadge'
 import { shipmentStatusBadge, shipmentStatusLabel } from '../../util/shipmentStatusUtil'
 import { formatDateTime } from '../../util/formatUtil'
+import { isApp } from '../../util/appUtil'
 import useVehicleTypeNames from '../../hooks/useVehicleTypeNames'
 
 // 기사: 내가 신청한 운송 요청 및 배차 내역 관리
@@ -152,22 +153,26 @@ const DriverMyDispatchPage = () => {
 
   return (
     <section className="grid gap-5">
-      {/* 기사 홈으로 돌아가기 */}
-      <Link
-        to="/driver"
-        className="w-fit text-sm text-gray-500 hover:text-blue-600"
-      >
-        ← 기사 홈으로
-      </Link>
+      {/* 기사 홈으로 돌아가기 — 앱(JIMGO 기사)은 아래 탭이 같은 역할 */}
+      {!isApp && (
+        <Link
+          to="/driver"
+          className="w-fit text-sm text-gray-500 hover:text-blue-600"
+        >
+          ← 기사 홈으로
+        </Link>
+      )}
 
       {/* 페이지 제목 */}
       <div>
         <h1 className="text-2xl font-bold text-gray-900">
           내 배차 관리
         </h1>
-        <p className="mt-2 text-sm text-gray-600">
-          내가 신청한 운송 요청과 배차 현황을 확인할 수 있습니다.
-        </p>
+        {!isApp && (
+          <p className="mt-2 text-sm text-gray-600">
+            내가 신청한 운송 요청과 배차 현황을 확인할 수 있습니다.
+          </p>
+        )}
       </div>
 
       {/* 배차 상태별 탭 */}

@@ -1,0 +1,30 @@
+/* 앱(Capacitor 'JIMGO 기사')으로 열었을 때만 적용 — util/appUtil.js가 <html class="is-app">을 붙인다. 웹 화면에는 영향 없음
+   Tailwind 설정(index.css, 팀원 4)은 건드리지 않으려고 따로 둔다 */
+
+html.is-app {
+  -webkit-tap-highlight-color: transparent; /* 누를 때 생기는 파란 사각형 */
+  overscroll-behavior-y: none; /* 화면 끝에서 당길 때 늘어나는 효과 */
+  background-color: #ffffff; /* 상태바 · 제스처 바 뒤 (앱 위 · 아래 바와 같은 흰색) */
+}
+
+html.is-app body {
+  -webkit-user-select: none; /* 길게 누르면 글자가 선택되는 웹 동작 */
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 입력칸은 그대로 선택 · 붙여넣기 */
+html.is-app :is(input, textarea, select, [contenteditable='true']) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* 눌림 효과: 웹의 마우스 hover 대신, 손가락으로 누르는 동안 살짝 작아진다 */
+html.is-app :is(a[href], button:not(:disabled), [role='button'], summary, label:has(> input[type='radio'])) {
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+html.is-app :is(a[href], button:not(:disabled), [role='button'], summary, label:has(> input[type='radio'])):active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}

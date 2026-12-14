@@ -11,7 +11,9 @@ import {
   saveDriverWorkHours,
   deleteDriverWorkHours,
 } from '../../api/dispatchApi'
+import DriverTodaySummary from '../../components/app/DriverTodaySummary'
 import StatusBadge from '../../components/common/StatusBadge'
+import { isApp } from '../../util/appUtil'
 import { formatDateTime } from '../../util/formatUtil'
 
 // 서버 시간("09:00:00")을 화면용 "09:00"으로
@@ -402,13 +404,16 @@ const DriverHomePage = () => {
           <h1 className="text-2xl font-bold text-gray-900">
             기사 홈
           </h1>
-          <p className="mt-2 text-sm text-gray-600">
-            운송 요청과 배차 일정을 한눈에 관리할 수 있습니다.
-          </p>
+          {/* 앱(JIMGO 기사)은 설명 · 바로가기 버튼 없이 (아래 탭이 같은 역할) */}
+          {!isApp && (
+            <p className="mt-2 text-sm text-gray-600">
+              운송 요청과 배차 일정을 한눈에 관리할 수 있습니다.
+            </p>
+          )}
         </div>
 
         {/* 마이페이지 및 월별 정산 이동 */}
-        <div className="flex w-full gap-2 sm:w-auto">
+        <div className={`flex w-full gap-2 sm:w-auto ${isApp ? 'hidden' : ''}`}>
           <Link
             to="/driver/settlements"
             className="flex h-10 min-w-0 flex-1 items-center justify-center rounded-xl border border-purple-200 bg-white px-3 text-center text-xs font-semibold text-purple-700 shadow-sm transition hover:border-purple-300 hover:bg-purple-50 sm:w-[138px] sm:flex-none sm:text-sm"
@@ -425,8 +430,18 @@ const DriverHomePage = () => {
         </div>
       </div>
 
+      {/* 앱(JIMGO 기사): 오늘 현황 + 지금 처리할 운송 (웹의 메뉴 카드는 아래 탭과 겹친다) */}
+      {isApp && (
+        <DriverTodaySummary
+          pendingShipments={pendingShipments}
+          assignedDispatches={assignedDispatches}
+          completedShipments={completedShipments}
+          loading={loading}
+        />
+      )}
+
       {/* 주요 메뉴 카드 */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={`grid gap-4 sm:grid-cols-2 ${isApp ? 'hidden' : ''}`}>
 
         {/* 운송 요청 목록 */}
         <Link

@@ -2,7 +2,19 @@ import { useEffect, useState } from 'react'
 import { getAvailableShipments } from '../../api/dispatchApi'
 import { getVehicleTypes } from '../../api/vehicleApi'
 import { Link } from 'react-router-dom'
+import { isApp } from '../../util/appUtil'
 import { formatDateTime } from '../../util/formatUtil'
+
+// 신청 가능 여부 필터 선택지 (웹은 선택 상자, 앱은 가로 칩)
+const AVAILABILITY_OPTIONS = [
+  { value: 'all', label: '전체' },
+  { value: 'available', label: '신청 가능' },
+  { value: 'applied', label: '이미 신청함' },
+  { value: 'unavailable', label: '신청 불가' },
+]
+
+// 앱 필터 칸 공통 모양 (차종 · 날짜)
+const APP_FILTER_CLASS = 'h-10 min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-primary'
 
 // 기사: 배차 대기 중인 운송 요청 목록 화면
 const DriverShipmentListPage = () => {
@@ -92,13 +104,75 @@ const DriverShipmentListPage = () => {
     <section className="grid gap-4">
       <h1 className="text-xl font-bold">운송 요청 목록</h1>
 
-      <p className="text-sm text-gray-600">
-        현재 지원 가능한 운송 요청을 확인할 수 있습니다.
-      </p>
+      {!isApp && (
+        <p className="text-sm text-gray-600">
+          현재 지원 가능한 운송 요청을 확인할 수 있습니다.
+        </p>
+      )}
 
+
+      {/* 앱(JIMGO 기사) 필터: 신청 가능 여부는 가로로 넘기는 칩, 차종 · 상차일은 한 줄 */}
+      {isApp && (
+        <div className="-mx-4 grid gap-2">
+          <div role="group" aria-label="신청 가능 여부" className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+            {AVAILABILITY_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={availabilityFilter === option.value}
+                onClick={() => setAvailabilityFilter(option.value)}
+                className={`h-9 shrink-0 rounded-full border px-4 text-sm font-semibold ${availabilityFilter === option.value
+                  ? 'border-primary bg-primary text-white'
+                  : 'border-slate-200 bg-white text-slate-600'}`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2 px-4">
+            <select
+              aria-label="요청 차종"
+              value={vehicleTypeFilter}
+              onChange={(e) => setVehicleTypeFilter(e.target.value)}
+              className={APP_FILTER_CLASS}
+            >
+              <option value="all">전체 차종</option>
+              {activeVehicleTypes.map((type) => (
+                <option key={type.id} value={String(type.id)}>{type.name}</option>
+              ))}
+            </select>
+            {/* 휴대폰의 빈 날짜 칸은 아무 글자도 안 보여서, 비었을 때만 안내 글자를 겹쳐 둔다 (누르면 날짜 칸이 받는다) */}
+            <label className="relative flex min-w-0 flex-1">
+              <input
+                type="date"
+                aria-label="상차 예정일"
+                value={pickupDateFilter}
+                onChange={(e) => setPickupDateFilter(e.target.value)}
+                className={`${APP_FILTER_CLASS} ${pickupDateFilter ? '' : '[&::-webkit-datetime-edit]:text-transparent'}`}
+              />
+              {!pickupDateFilter && (
+                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-700">
+                  상차일 전체
+                </span>
+              )}
+            </label>
+            {pickupDateFilter && (
+              <button
+                type="button"
+                onClick={() => setPickupDateFilter('')}
+                aria-label="상차 예정일 지우기"
+                className="h-10 shrink-0 rounded-full border border-slate-200 bg-white px-3 text-sm text-slate-500"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+          {vehicleTypeError && <p className="px-4 text-xs text-red-600">차종 목록을 불러오지 못했습니다.</p>}
+        </div>
+      )}
 
       {/* 운송 요청 필터 */}
-      <div className="grid grid-cols-1 gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 md:grid-cols-3">
+      <div className={`grid grid-cols-1 gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 md:grid-cols-3 ${isApp ? 'hidden' : ''}`}>
         {/* 신청 가능 여부 필터 */}
         <div>
           <label className="mb-2 block text-sm font-medium text-gray-600">
@@ -109,10 +183,9 @@ const DriverShipmentListPage = () => {
             onChange={(e) => setAvailabilityFilter(e.target.value)}
             className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm text-gray-700 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
           >
-            <option value="all">전체</option>
-            <option value="available">신청 가능</option>
-            <option value="applied">이미 신청함</option>
-            <option value="unavailable">신청 불가</option>
+            {AVAILABILITY_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
           </select>
         </div>
 

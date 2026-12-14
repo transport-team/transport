@@ -12,6 +12,8 @@ import { getMyAssignedDispatch } from '../../api/dispatchApi'
 import StatusBadge from '../../components/common/StatusBadge'
 import useLocationShare from '../../hooks/useLocationShare'
 import Button from '../../components/common/Button'
+import AppBottomAction from '../../components/app/AppBottomAction'
+import { isApp } from '../../util/appUtil'
 import { DriverRouteCard, DriverCargoCard, DriverMemoCard } from '../../components/driver/DriverDetailCards'
 
 // 현재 상태에서 기사가 할 "다음 단계" — docs/status.md 전이표 (기사 몫만)
@@ -193,7 +195,7 @@ const DriverDispatchProcessPage = () => {
     if (loadError) {
         return (
             <section className="grid gap-4 p-4">
-                <Link to="/driver/dispatches?tab=assigned" className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800">← 배차 확정 목록으로</Link>
+                {!isApp && <Link to="/driver/dispatches?tab=assigned" className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800">← 배차 확정 목록으로</Link>}
                 <p className="rounded-2xl bg-white p-6 text-gray-600 shadow-sm">{loadError}</p>
             </section>
         )
@@ -201,7 +203,8 @@ const DriverDispatchProcessPage = () => {
 
     return (
         <section className="mx-auto min-h-screen w-full max-w-6xl space-y-4 pb-24">
-            <Link to="/driver/dispatches?tab=assigned" className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800">← 배차 확정 목록으로</Link>
+            {/* 앱(JIMGO 기사)은 위쪽 바의 '← 뒤로'가 같은 역할 */}
+            {!isApp && <Link to="/driver/dispatches?tab=assigned" className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800">← 배차 확정 목록으로</Link>}
 
             {/* 제목 + 상태 배지 */}
             <div className="flex items-center justify-between gap-3">
@@ -336,10 +339,16 @@ const DriverDispatchProcessPage = () => {
             <ShipmentPhotoGallery shipmentId={shipmentId} refreshKey={uploadedCount} />
 
             {/* 다음 단계 버튼 (현재 상태에 맞는 버튼 하나) */}
+            {/* 앱(JIMGO 기사)은 화면 아래에 고정, 실패 이유도 버튼 바로 위에 */}
             {step ? (
-                <Button onClick={handleNextStep} loading={changing} size="lg" className="w-full !rounded-xl !bg-blue-600 hover:!bg-blue-700">
-                    {step.label}
-                </Button>
+                <AppBottomAction>
+                    {isApp && actionError && (
+                        <p className="mb-2 text-center text-sm font-semibold text-red-600">{actionError}</p>
+                    )}
+                    <Button onClick={handleNextStep} loading={changing} size="lg" className="w-full !rounded-xl !bg-blue-600 hover:!bg-blue-700">
+                        {step.label}
+                    </Button>
+                </AppBottomAction>
             ) : (
                 <p className="rounded-2xl bg-gray-100 p-4 text-center text-sm text-gray-600">
                     {shipment.status === 'DELIVERED'
@@ -360,7 +369,7 @@ const DriverDispatchProcessPage = () => {
                     )}
                 </div>
             )}
-            {actionError && (
+            {actionError && !isApp && (
                 <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-600">{actionError}</p>
             )}
         </section>

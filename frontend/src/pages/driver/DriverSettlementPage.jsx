@@ -7,6 +7,7 @@ import {
 } from '../../api/dispatchApi'
 import Badge from '../../components/common/Badge'
 import { formatDateTime } from '../../util/formatUtil'
+import { isApp } from '../../util/appUtil'
 
 // 리뷰 카드에 처음 보여 줄 개수 (나머지는 '모두 보기')
 const REVIEW_PREVIEW_COUNT = 3
@@ -248,9 +249,11 @@ const DriverSettlementPage = () => {
                 <h1 className="text-2xl font-bold text-gray-900">
                     월별 정산 내역
                 </h1>
-                <p className="mt-2 text-sm text-gray-500">
-                    배송 완료 건수 · 운임 합계와 받은 평점 · 리뷰를 확인할 수 있습니다.
-                </p>
+                {!isApp && (
+                    <p className="mt-2 text-sm text-gray-500">
+                        배송 완료 건수 · 운임 합계와 받은 평점 · 리뷰를 확인할 수 있습니다.
+                    </p>
+                )}
             </div>
 
             {/* 평균 평점 · 리뷰 (DRV-07) */}

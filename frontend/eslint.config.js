@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'android']), // android/는 Capacitor가 만든 네이티브 프로젝트(빌드된 JS 사본 포함)
   {
     files: ['**/*.{js,jsx}'],
     extends: [

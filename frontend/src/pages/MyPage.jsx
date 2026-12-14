@@ -6,7 +6,26 @@ import DriverProfileSection from '../components/driver/DriverProfileSection'
 import PhoneForm from '../components/member/PhoneForm'
 import DefaultAddressForm from '../components/member/DefaultAddressForm'
 import CustomerWrittenReviews from '../components/review/CustomerWrittenReviews'
+import useCustomLogin from '../hooks/useCustomLogin'
+import { isApp } from '../util/appUtil'
 import { ROLE_HOME, ROLE_NAME } from '../util/roleUtil'
+
+// 앱(JIMGO 기사)에는 웹 헤더의 메뉴(공지사항 · FAQ · 로그아웃)가 없어서 내 정보 아래에 둔다
+const AppMoreMenu = () => {
+  const { doLogout } = useCustomLogin()
+  const rowClass = 'flex min-h-14 w-full items-center justify-between px-4 text-left text-[15px] font-medium'
+
+  return (
+    <>
+      <nav aria-label="더보기" className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <Link to="/notices" className={`${rowClass} text-slate-800`}>공지사항 <span aria-hidden="true" className="text-slate-400">›</span></Link>
+        <Link to="/faq" className={`${rowClass} text-slate-800`}>자주 묻는 질문 <span aria-hidden="true" className="text-slate-400">›</span></Link>
+        <button type="button" onClick={doLogout} className={`${rowClass} text-red-600`}>로그아웃</button>
+      </nav>
+      <p className="text-center text-xs text-slate-400">JIMGO 기사 앱</p>
+    </>
+  )
+}
 
 // 내 정보 (고객 · 기사 · 관리자 공통, /{역할}/me): 이름 · 이메일 · 역할은 보기만, 연락처 · 비밀번호는 변경 (COM-03)
 // 고객 · 기사는 1:1 문의로 가는 링크 (기사는 아래 탭이 꽉 차서 여기서 들어간다)
@@ -97,6 +116,7 @@ const MyPage = () => {
               <span aria-hidden="true" className="text-gray-400">›</span>
             </Link>
           )}
+          {isApp && <AppMoreMenu />}
         </>
       )}
     </section>

@@ -3,9 +3,11 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getAvailableShipments, applyDispatch, cancelDispatch } from '../../api/dispatchApi'
 import { getMyVehicles } from '../../api/vehicleApi'
 import { DriverRouteCard, DriverCargoCard, DriverMemoCard } from '../../components/driver/DriverDetailCards'
+import AppBottomAction from '../../components/app/AppBottomAction'
 import ConfirmModal from '../../components/common/ConfirmModal'
 import useConfirm from '../../hooks/useConfirm'
 import useVehicleTypeNames from '../../hooks/useVehicleTypeNames'
+import { isApp } from '../../util/appUtil'
 
 // 기사: 운송 요청 상세 페이지
 const DriverShipmentDetailPage = () => {
@@ -190,19 +192,23 @@ const DriverShipmentDetailPage = () => {
 
     return (
         <section className="mx-auto min-h-screen w-full max-w-6xl space-y-4 pb-24">
-            {/* 목록으로 돌아가기 */}
-            <Link
-                to={backPath}
-                className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800"
-            >
-                {fromMyDispatches ? '← 신청 대기 목록으로' : '← 운송 요청 목록으로'}
-            </Link>
+            {/* 목록으로 돌아가기 — 앱(JIMGO 기사)은 위쪽 바의 '← 뒤로'가 같은 역할 */}
+            {!isApp && (
+                <Link
+                    to={backPath}
+                    className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800"
+                >
+                    {fromMyDispatches ? '← 신청 대기 목록으로' : '← 운송 요청 목록으로'}
+                </Link>
+            )}
 
             <div>
                 <h1 className="text-lg font-bold text-gray-900">운송 요청 상세</h1>
-                <p className="mt-1 text-sm text-gray-500">
-                    운송 정보와 배차 신청 가능 여부를 확인할 수 있습니다.
-                </p>
+                {!isApp && (
+                    <p className="mt-1 text-sm text-gray-500">
+                        운송 정보와 배차 신청 가능 여부를 확인할 수 있습니다.
+                    </p>
+                )}
             </div>
 
             {loading ? (
@@ -410,18 +416,28 @@ const DriverShipmentDetailPage = () => {
                                         </p>
                                     )}
 
-                                {/* 배차 신청 */}
-                                <button
-                                    type="button"
-                                    onClick={handleApplyDispatch}
-                                    disabled={!shipment.canApply || !selectedVehicleId || applying || applySuccess}
-                                    className={`w-full rounded-xl px-6 py-3.5 text-base font-bold transition ${shipment.canApply && selectedVehicleId && !applying && !applySuccess
-                                        ? 'cursor-pointer bg-blue-600 text-white hover:bg-blue-700'
-                                        : 'cursor-not-allowed bg-gray-200 text-gray-400'
-                                        }`}
-                                >
-                                    {applying ? '신청 처리 중...' : applySuccess ? '신청 완료' : '배차 신청'}
-                                </button>
+                                {/* 배차 신청 — 앱(JIMGO 기사)은 화면 아래에 고정 */}
+                                <AppBottomAction>
+                                    {/* 앱: 버튼 바로 위 한 줄 — 신청 실패 이유, 버튼이 회색인 이유 */}
+                                    {isApp && (applyError || !shipment.canApply || !selectedVehicleId) && (
+                                        <p className={`mb-2 text-center text-sm font-semibold ${applyError ? 'text-red-600' : 'text-slate-500'}`}>
+                                            {applyError || (!shipment.canApply
+                                                ? '지금은 신청할 수 없는 운송 요청이에요.'
+                                                : '위에서 배차에 사용할 차량을 먼저 골라 주세요.')}
+                                        </p>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={handleApplyDispatch}
+                                        disabled={!shipment.canApply || !selectedVehicleId || applying || applySuccess}
+                                        className={`w-full rounded-xl px-6 py-3.5 text-base font-bold transition ${shipment.canApply && selectedVehicleId && !applying && !applySuccess
+                                            ? 'cursor-pointer bg-blue-600 text-white hover:bg-blue-700'
+                                            : 'cursor-not-allowed bg-gray-200 text-gray-400'
+                                            }`}
+                                    >
+                                        {applying ? '신청 처리 중...' : applySuccess ? '신청 완료' : '배차 신청'}
+                                    </button>
+                                </AppBottomAction>
 
                                 {/* 배차 신청 성공 */}
                                 {applySuccess && (
@@ -430,8 +446,8 @@ const DriverShipmentDetailPage = () => {
                                     </p>
                                 )}
 
-                                {/* 배차 신청 실패 */}
-                                {applyError && (
+                                {/* 배차 신청 실패 (앱은 아래 고정 버튼 위에 보여 준다) */}
+                                {applyError && !isApp && (
                                     <p className="mt-3 text-center text-sm font-semibold text-red-600">
                                         {applyError}
                                     </p>
