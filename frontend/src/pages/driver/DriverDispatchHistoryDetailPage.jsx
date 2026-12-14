@@ -7,6 +7,7 @@ import { getMyDispatchHistoryDetail } from '../../api/dispatchApi'
 import { DriverRouteCard, DriverCargoCard, DriverMemoCard } from '../../components/driver/DriverDetailCards'
 import { shipmentStatusBadge, shipmentStatusLabel } from '../../util/shipmentStatusUtil'
 import { formatDateTime } from '../../util/formatUtil'
+import { isApp } from '../../util/appUtil'
 import useVehicleTypeNames from '../../hooks/useVehicleTypeNames'
 
 // 기사: 지난 배차 신청 및 배송 내역 상세
@@ -75,22 +76,26 @@ const DriverDispatchHistoryDetailPage = () => {
   return (
     <section className="mx-auto min-h-screen w-full max-w-6xl space-y-4 pb-24">
 
-      {/* 지난 내역 탭으로 돌아가기 */}
-      <Link
-        to="/driver/dispatches?tab=history"
-        className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800"
-      >
-        ← 지난 내역으로
-      </Link>
+      {/* 지난 내역 탭으로 돌아가기 — 앱(JIMGO 기사)은 위쪽 바의 '← 뒤로'가 같은 역할 */}
+      {!isApp && (
+        <Link
+          to="/driver/dispatches?tab=history"
+          className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800"
+        >
+          ← 지난 내역으로
+        </Link>
+      )}
 
       {/* 페이지 제목 */}
       <div>
         <h1 className="text-lg font-bold text-gray-900">
           지난 배차 내역 상세
         </h1>
-        <p className="mt-2 text-sm text-gray-600">
-          이전에 신청하거나 진행했던 운송 내역을 확인할 수 있습니다.
-        </p>
+        {!isApp && (
+          <p className="mt-2 text-sm text-gray-600">
+            이전에 신청하거나 진행했던 운송 내역을 확인할 수 있습니다.
+          </p>
+        )}
       </div>
 
       {loading ? (

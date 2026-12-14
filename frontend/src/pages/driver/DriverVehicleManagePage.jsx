@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { isApp } from '../../util/appUtil'
 import Badge from '../../components/common/Badge'
 import ConfirmModal from '../../components/common/ConfirmModal'
 import useConfirm from '../../hooks/useConfirm'
@@ -257,9 +258,11 @@ const DriverVehicleManagePage = () => {
                     <h1 className="text-2xl font-bold text-gray-900">
                         내 차량 관리
                     </h1>
-                    <p className="mt-2 text-sm text-gray-500">
-                        등록된 차량과 현재 운행 상태를 확인할 수 있습니다.
-                    </p>
+                    {!isApp && (
+                        <p className="mt-2 text-sm text-gray-500">
+                            등록된 차량과 현재 운행 상태를 확인할 수 있습니다.
+                        </p>
+                    )}
                 </div>
 
                 <Link
