@@ -163,17 +163,17 @@ const DriverMyDispatchPage = () => {
         </Link>
       )}
 
-      {/* 페이지 제목 */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">
-          내 배차 관리
-        </h1>
-        {!isApp && (
+      {/* 페이지 제목 — 웹에서만 (앱은 아래 탭이 화면 이름을 알려 준다) */}
+      {!isApp && (
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">
+            내 배차 관리
+          </h1>
           <p className="mt-2 text-sm text-gray-600">
             내가 신청한 운송 요청과 배차 현황을 확인할 수 있습니다.
           </p>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* 배차 상태별 탭 */}
       <div className="grid grid-cols-3 gap-2 rounded-xl bg-gray-100 p-1">

@@ -46,7 +46,8 @@ const MyPage = () => {
 
   return (
     <section className="mx-auto grid w-full min-w-0 max-w-6xl gap-4 sm:gap-5">
-      <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">내 정보</h1>
+      {/* 제목은 웹에서만 — 앱(JIMGO 기사)은 아래 탭이 화면 이름을 알려 준다 */}
+      {!isApp && <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">내 정보</h1>}
       {error && <p role="alert" className="rounded border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
       {!member && !error && <p className="text-sm text-gray-500">내 정보 불러오는 중...</p>}
       {member && (
