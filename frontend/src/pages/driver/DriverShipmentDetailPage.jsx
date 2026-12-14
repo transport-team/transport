@@ -3,8 +3,11 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getAvailableShipments, applyDispatch, cancelDispatch } from '../../api/dispatchApi'
 import { getMyVehicles } from '../../api/vehicleApi'
 import { DriverRouteCard, DriverCargoCard, DriverMemoCard } from '../../components/driver/DriverDetailCards'
+import AppBottomAction from '../../components/app/AppBottomAction'
 import ConfirmModal from '../../components/common/ConfirmModal'
 import useConfirm from '../../hooks/useConfirm'
+import useVehicleTypeNames from '../../hooks/useVehicleTypeNames'
+import { isApp } from '../../util/appUtil'
 
 // 기사: 운송 요청 상세 페이지
 const DriverShipmentDetailPage = () => {
@@ -40,13 +43,8 @@ const DriverShipmentDetailPage = () => {
     const [cancelError, setCancelError] = useState('')
     const [cancelSuccess, setCancelSuccess] = useState(false)
 
-    // 차종별 이름 (목록 화면과 동일)
-    const vehicleTypeNames = {
-        1: '소형·다마스/라보',
-        2: '1톤',
-        3: '2.5톤',
-        4: '5톤',
-    }
+    // 차종 이름은 차종 목록 API에서 (관리자가 바꾼 이름 그대로, 11-26)
+    const vehicleTypeNames = useVehicleTypeNames()
 
     useEffect(() => {
         const loadShipment = async () => {
@@ -193,20 +191,24 @@ const DriverShipmentDetailPage = () => {
     }
 
     return (
-        <section className="mx-auto min-h-screen w-full max-w-[640px] space-y-4 bg-gray-50 px-5 pb-24 pt-5">
-            {/* 목록으로 돌아가기 */}
-            <Link
-                to={backPath}
-                className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800"
-            >
-                {fromMyDispatches ? '← 신청 대기 목록으로' : '← 운송 요청 목록으로'}
-            </Link>
+        <section className="mx-auto min-h-screen w-full max-w-6xl space-y-4 pb-24">
+            {/* 목록으로 돌아가기 — 앱(JIMGO 기사)은 위쪽 바의 '← 뒤로'가 같은 역할 */}
+            {!isApp && (
+                <Link
+                    to={backPath}
+                    className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800"
+                >
+                    {fromMyDispatches ? '← 신청 대기 목록으로' : '← 운송 요청 목록으로'}
+                </Link>
+            )}
 
             <div>
                 <h1 className="text-lg font-bold text-gray-900">운송 요청 상세</h1>
-                <p className="mt-1 text-sm text-gray-500">
-                    운송 정보와 배차 신청 가능 여부를 확인할 수 있습니다.
-                </p>
+                {!isApp && (
+                    <p className="mt-1 text-sm text-gray-500">
+                        운송 정보와 배차 신청 가능 여부를 확인할 수 있습니다.
+                    </p>
+                )}
             </div>
 
             {loading ? (
@@ -246,6 +248,7 @@ const DriverShipmentDetailPage = () => {
                         destAddress={shipment.destAddress}
                         pickupAt={shipment.pickupAt}
                         durationMin={shipment.durationMin}
+                        distanceKm={shipment.distanceKm}
                     />
 
                     {/* 운송 상세 정보 */}
@@ -253,7 +256,7 @@ const DriverShipmentDetailPage = () => {
                     <DriverCargoCard
                         cargoName={shipment.cargoName}
                         cargoWeightKg={shipment.cargoWeightKg}
-                        vehicleTypeLabel={`차종 ${shipment.vehicleTypeId} (${vehicleTypeNames[shipment.vehicleTypeId] || '정보 없음'})`}
+                        vehicleTypeLabel={vehicleTypeNames[shipment.vehicleTypeId] || '-'}
                         fare={shipment.fare}
                     />
 
@@ -349,7 +352,7 @@ const DriverShipmentDetailPage = () => {
                                             {vehiclesLoading
                                                 ? '차량 불러오는 중...'
                                                 : selectedVehicle
-                                                    ? `${selectedVehicle.plateNo} (차종 ${selectedVehicle.vehicleTypeId})`
+                                                    ? `${selectedVehicle.plateNo} · ${vehicleTypeNames[selectedVehicle.vehicleTypeId] || '-'}`
                                                     : '차량을 선택해 주세요'}
                                         </span>
                                         <span aria-hidden="true" className="ml-3 text-xs text-gray-500">▼</span>
@@ -380,7 +383,7 @@ const DriverShipmentDetailPage = () => {
                                                         className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 text-left text-sm enabled:hover:bg-gray-50 disabled:cursor-not-allowed"
                                                     >
                                                         <span className={cannotSelect ? 'text-gray-500' : 'text-gray-800'}>
-                                                            {cannotSelect ? '🚫 ' : ''}{vehicle.plateNo} (차종 {vehicle.vehicleTypeId})
+                                                            {cannotSelect ? '🚫 ' : ''}{vehicle.plateNo} · {vehicleTypeNames[vehicle.vehicleTypeId] || '-'}
                                                         </span>
                                                         {isTypeMismatch && (
                                                             <span className="font-medium text-red-600">차종 불일치</span>
@@ -413,18 +416,28 @@ const DriverShipmentDetailPage = () => {
                                         </p>
                                     )}
 
-                                {/* 배차 신청 */}
-                                <button
-                                    type="button"
-                                    onClick={handleApplyDispatch}
-                                    disabled={!shipment.canApply || !selectedVehicleId || applying || applySuccess}
-                                    className={`w-full rounded-xl px-6 py-3.5 text-base font-bold transition ${shipment.canApply && selectedVehicleId && !applying && !applySuccess
-                                        ? 'cursor-pointer bg-blue-600 text-white hover:bg-blue-700'
-                                        : 'cursor-not-allowed bg-gray-200 text-gray-400'
-                                        }`}
-                                >
-                                    {applying ? '신청 처리 중...' : applySuccess ? '신청 완료' : '배차 신청'}
-                                </button>
+                                {/* 배차 신청 — 앱(JIMGO 기사)은 화면 아래에 고정 */}
+                                <AppBottomAction>
+                                    {/* 앱: 버튼 바로 위 한 줄 — 신청 실패 이유, 버튼이 회색인 이유 */}
+                                    {isApp && (applyError || !shipment.canApply || !selectedVehicleId) && (
+                                        <p className={`mb-2 text-center text-sm font-semibold ${applyError ? 'text-red-600' : 'text-slate-500'}`}>
+                                            {applyError || (!shipment.canApply
+                                                ? '지금은 신청할 수 없는 운송 요청이에요.'
+                                                : '위에서 배차에 사용할 차량을 먼저 골라 주세요.')}
+                                        </p>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={handleApplyDispatch}
+                                        disabled={!shipment.canApply || !selectedVehicleId || applying || applySuccess}
+                                        className={`w-full rounded-xl px-6 py-3.5 text-base font-bold transition ${shipment.canApply && selectedVehicleId && !applying && !applySuccess
+                                            ? 'cursor-pointer bg-blue-600 text-white hover:bg-blue-700'
+                                            : 'cursor-not-allowed bg-gray-200 text-gray-400'
+                                            }`}
+                                    >
+                                        {applying ? '신청 처리 중...' : applySuccess ? '신청 완료' : '배차 신청'}
+                                    </button>
+                                </AppBottomAction>
 
                                 {/* 배차 신청 성공 */}
                                 {applySuccess && (
@@ -433,8 +446,8 @@ const DriverShipmentDetailPage = () => {
                                     </p>
                                 )}
 
-                                {/* 배차 신청 실패 */}
-                                {applyError && (
+                                {/* 배차 신청 실패 (앱은 아래 고정 버튼 위에 보여 준다) */}
+                                {applyError && !isApp && (
                                     <p className="mt-3 text-center text-sm font-semibold text-red-600">
                                         {applyError}
                                     </p>

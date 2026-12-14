@@ -12,6 +12,7 @@ import LiveTrackingMap from '../../components/tracking/LiveTrackingMap'
 import ReviewSection from '../../components/review/ReviewSection'
 import { SHIPMENT_LOCATION_EVENT } from '../../hooks/useNotification'
 import StatusBadge from '../../components/common/StatusBadge'
+import { formatKm } from '../../util/formatUtil'
 
 // 배차 뒤부터 도착까지 지도를 보여 준다 (기사 위치는 운송 중에만 — LiveTrackingMap이 처리)
 const TRACKING_STATUSES = ['ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'ARRIVED']
@@ -144,7 +145,7 @@ const ShipmentDetailPage = () => {
 
   if (loading) {
     return (
-      <section className="mx-auto min-h-screen max-w-[640px] bg-gray-50 p-6">
+      <section className="mx-auto min-h-screen w-full max-w-6xl py-6">
         <div className="rounded-2xl bg-white p-8 text-center text-sm text-gray-500 shadow-sm">
           상세 정보를 불러오는 중입니다...
         </div>
@@ -154,7 +155,7 @@ const ShipmentDetailPage = () => {
 
   if (error || !shipment) {
     return (
-      <section className="mx-auto min-h-screen max-w-[640px] bg-gray-50 p-6">
+      <section className="mx-auto min-h-screen w-full max-w-6xl py-6">
         <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm font-semibold text-red-600">
           {error || '배송 정보를 찾을 수 없습니다.'}
         </div>
@@ -167,11 +168,12 @@ const ShipmentDetailPage = () => {
 
   const canPay = shipment.status === 'PENDING_PAYMENT'
   const canCancel = shipment.status === 'PENDING_PAYMENT' || shipment.status === 'REQUESTED'
-  const cancelLocked = ['ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'ARRIVED', 'DELIVERED', 'COMPLETED'].includes(shipment.status)
+  // 배차 뒤 운송 중일 때만 '취소 불가' 안내를 남긴다 — 수령 확인 대기 · 운송 완료는 끝난 배송이라 막대를 숨긴다 (11-26 점검)
+  const cancelLocked = ['ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'ARRIVED'].includes(shipment.status)
 
   return (
-    <section className="mx-auto min-h-screen w-full max-w-[640px] bg-gray-50 pb-28">
-      <header className="sticky top-0 z-20 border-b border-gray-100 bg-white/95 px-5 py-4 backdrop-blur">
+    <section className="mx-auto min-h-screen w-full max-w-6xl pb-28">
+      <header className="rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link className="text-2xl leading-none text-gray-700" to={backToList} aria-label="내 배송 목록으로">←</Link>
@@ -181,7 +183,7 @@ const ShipmentDetailPage = () => {
         </div>
       </header>
 
-      <div className="space-y-4 px-5 pt-5">
+      <div className="space-y-4 pt-5">
         <ShipmentProgress status={shipment.status} />
 
         {shipment.status === 'REQUESTED' && (
@@ -208,7 +210,7 @@ const ShipmentDetailPage = () => {
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-blue-600">ROUTE & SCHEDULE</p>
             <span className="text-xs font-semibold text-gray-500">
-              {shipment.distanceKm}km{shipment.durationMin != null ? ` · 약 ${shipment.durationMin}분` : ''}
+              {formatKm(shipment.distanceKm)}{shipment.durationMin != null ? ` · 약 ${shipment.durationMin}분` : ''}
             </span>
           </div>
 
@@ -320,7 +322,7 @@ const ShipmentDetailPage = () => {
       </div>
 
       {(canPay || canCancel || cancelLocked) && (
-        <div className={`fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[640px] gap-3 border-t border-gray-100 bg-white/95 px-5 py-3.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur ${cancelLocked ? 'flex flex-col' : 'flex'}`}>
+        <div className={`fixed inset-x-0 bottom-0 z-30 mx-auto max-w-6xl gap-3 border-t border-gray-100 bg-white/95 px-5 py-3.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur ${cancelLocked ? 'flex flex-col' : 'flex'}`}>
           {(canCancel || cancelLocked) && (
             <button
               type="button"

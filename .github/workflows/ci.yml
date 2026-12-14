@@ -45,6 +45,10 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
+          # 캐시 이름은 backend의 Gradle 파일로만 정한다 (기본값은 저장소 전체라 frontend/android가 바뀌면 캐시를 못 쓰고 다시 받다가 429로 실패, #179)
+          cache-dependency-path: |
+            backend/**/*.gradle*
+            backend/**/gradle-wrapper.properties
 
       - name: 로컬 설정 파일 (예시 그대로)
         run: cp backend/src/main/resources/application-local.yml.example backend/src/main/resources/application-local.yml

@@ -12,6 +12,8 @@ import { getMyAssignedDispatch } from '../../api/dispatchApi'
 import StatusBadge from '../../components/common/StatusBadge'
 import useLocationShare from '../../hooks/useLocationShare'
 import Button from '../../components/common/Button'
+import AppBottomAction from '../../components/app/AppBottomAction'
+import { isApp } from '../../util/appUtil'
 import { DriverRouteCard, DriverCargoCard, DriverMemoCard } from '../../components/driver/DriverDetailCards'
 
 // 현재 상태에서 기사가 할 "다음 단계" — docs/status.md 전이표 (기사 몫만)
@@ -24,7 +26,7 @@ const NEXT_STEP = {
 
 // PHOTO_REQUIRED 등 에러 코드 → 사람이 읽는 문장 (UI 점검표: 에러 코드 그대로 X)
 const ERROR_MESSAGES = {
-    PHOTO_REQUIRED: '사진이 필요해요. 아래에서 사진을 먼저 올려주세요.',
+    PHOTO_REQUIRED: '사진이 필요해요. 위 사진 칸에서 사진을 골라 주세요.',
     NOT_ASSIGNED_DRIVER: '이 배송의 배정 기사가 아니에요.',
     INVALID_STATUS_CHANGE: '지금 상태에서는 이 작업을 할 수 없어요. 새로고침 후 다시 시도해 주세요.',
 }
@@ -102,6 +104,8 @@ const DriverDispatchProcessPage = () => {
     // 경로 지도 좌표 (DRV-03): 배차 상세에는 좌표가 없어 배송 상세 API(배정 기사도 조회 가능)로 받는다.
     // 실패해도 화면은 그대로 — 지도 없이 주소 글자만 보인다
     const [route, setRoute] = useState(null)
+    // 요청 차종 이름 · 거리도 배차 상세에는 없어 배송 상세에서 받는다 (11-26 점검: '차종 2'처럼 번호만 보이던 곳)
+    const [detailInfo, setDetailInfo] = useState(null)
     useEffect(() => {
         let active = true
         getShipment(shipmentId)
@@ -111,6 +115,7 @@ const DriverDispatchProcessPage = () => {
                     origin: { lat: detail.originLat, lng: detail.originLng, label: detail.originAddress },
                     dest: { lat: detail.destLat, lng: detail.destLng, label: detail.destAddress },
                 })
+                setDetailInfo({ vehicleTypeName: detail.vehicleTypeName, distanceKm: detail.distanceKm })
             })
             .catch(() => {})
         return () => { active = false }
@@ -135,16 +140,21 @@ const DriverDispatchProcessPage = () => {
         )
     }
 
+    // 고른 사진을 서버에 올린다 — [N장 업로드] 버튼과 다음 단계 버튼이 같이 쓴다
+    const saveSelectedPhotos = async () => {
+        const saved = await uploadShipmentImages(shipmentId, photos, step.photoType)
+        setUploadedCount((prev) => prev + saved.length)
+        setUploadedPhotos((prev) => [...prev, ...photos.slice(0, saved.length)])
+        setPhotos([])
+        clearPhotoInput()
+    }
+
     const handleUpload = async () => {
-        if (!step?.photoType || photos.length === 0 || uploading) return
+        if (!step?.photoType || photos.length === 0 || uploading || changing) return
         setUploading(true)
         setUploadError('')
         try {
-            const saved = await uploadShipmentImages(shipmentId, photos, step.photoType)
-            setUploadedCount((prev) => prev + saved.length)
-            setUploadedPhotos((prev) => [...prev, ...photos.slice(0, saved.length)])
-            setPhotos([])
-            clearPhotoInput()
+            await saveSelectedPhotos()
         } catch (err) {
             setUploadError(toMessage(err))
         } finally {
@@ -160,10 +170,12 @@ const DriverDispatchProcessPage = () => {
 
     // "다음 단계" 버튼 → 상태 변경
     const handleNextStep = async () => {
-        if (!step || changing) return
+        if (!step || changing || uploading) return
         setChanging(true)
         setActionError('')
         try {
+            // 사진을 골라만 두고 [N장 업로드]를 안 눌렀으면 먼저 올린다 (11-26 점검: 바로 누르면 '사진이 필요해요'로 실패했다)
+            if (step.photoType && photos.length > 0) await saveSelectedPhotos()
             await changeShipmentStatus(shipmentId, step.next)
             // 성공: 화면 데이터의 상태를 바로 갱신 (상세 API 머지 후에는 재조회로 교체)
             setShipment((prev) => ({ ...prev, status: step.next }))
@@ -183,15 +195,16 @@ const DriverDispatchProcessPage = () => {
     if (loadError) {
         return (
             <section className="grid gap-4 p-4">
-                <Link to="/driver/dispatches?tab=assigned" className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800">← 배차 확정 목록으로</Link>
+                {!isApp && <Link to="/driver/dispatches?tab=assigned" className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800">← 배차 확정 목록으로</Link>}
                 <p className="rounded-2xl bg-white p-6 text-gray-600 shadow-sm">{loadError}</p>
             </section>
         )
     }
 
     return (
-        <section className="mx-auto min-h-screen w-full max-w-[640px] space-y-4 bg-gray-50 px-5 pb-24 pt-5">
-            <Link to="/driver/dispatches?tab=assigned" className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800">← 배차 확정 목록으로</Link>
+        <section className="mx-auto min-h-screen w-full max-w-6xl space-y-4 pb-24">
+            {/* 앱(JIMGO 기사)은 위쪽 바의 '← 뒤로'가 같은 역할 */}
+            {!isApp && <Link to="/driver/dispatches?tab=assigned" className="inline-block text-sm font-semibold text-blue-700 hover:text-blue-800">← 배차 확정 목록으로</Link>}
 
             {/* 제목 + 상태 배지 */}
             <div className="flex items-center justify-between gap-3">
@@ -205,7 +218,7 @@ const DriverDispatchProcessPage = () => {
             <DriverCargoCard
                 cargoName={shipment.cargoName}
                 cargoWeightKg={shipment.cargoWeightKg}
-                vehicleTypeLabel={shipment.vehicleTypeId != null ? `차종 ${shipment.vehicleTypeId}` : undefined}
+                vehicleTypeLabel={detailInfo?.vehicleTypeName}
                 fare={shipment.fare}
             />
 
@@ -218,6 +231,7 @@ const DriverDispatchProcessPage = () => {
                 destDetail={shipment.destDetail}
                 pickupAt={shipment.pickupAt}
                 durationMin={shipment.durationMin}
+                distanceKm={detailInfo?.distanceKm}
             />
 
             {/* 고객 요청사항 */}
@@ -325,10 +339,16 @@ const DriverDispatchProcessPage = () => {
             <ShipmentPhotoGallery shipmentId={shipmentId} refreshKey={uploadedCount} />
 
             {/* 다음 단계 버튼 (현재 상태에 맞는 버튼 하나) */}
+            {/* 앱(JIMGO 기사)은 화면 아래에 고정, 실패 이유도 버튼 바로 위에 */}
             {step ? (
-                <Button onClick={handleNextStep} loading={changing} size="lg" className="w-full !rounded-xl !bg-blue-600 hover:!bg-blue-700">
-                    {step.label}
-                </Button>
+                <AppBottomAction>
+                    {isApp && actionError && (
+                        <p className="mb-2 text-center text-sm font-semibold text-red-600">{actionError}</p>
+                    )}
+                    <Button onClick={handleNextStep} loading={changing} size="lg" className="w-full !rounded-xl !bg-blue-600 hover:!bg-blue-700">
+                        {step.label}
+                    </Button>
+                </AppBottomAction>
             ) : (
                 <p className="rounded-2xl bg-gray-100 p-4 text-center text-sm text-gray-600">
                     {shipment.status === 'DELIVERED'
@@ -349,7 +369,7 @@ const DriverDispatchProcessPage = () => {
                     )}
                 </div>
             )}
-            {actionError && (
+            {actionError && !isApp && (
                 <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-600">{actionError}</p>
             )}
         </section>

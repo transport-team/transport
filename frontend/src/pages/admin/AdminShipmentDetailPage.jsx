@@ -5,6 +5,7 @@ import ShipmentProgress from '../../components/tracking/ShipmentProgress'
 import ShipmentPhotoGallery from '../../components/tracking/ShipmentPhotoGallery'
 import { cancelAdminShipment, cancelAdminShipmentDispatch } from '../../api/adminTransportApi'
 import StatusBadge from '../../components/common/StatusBadge'
+import { formatKm } from '../../util/formatUtil'
 import { shipmentStatusLabel } from '../../util/shipmentStatusUtil'
 import { paymentStatusLabel } from '../../util/paymentStatusUtil'
 import ConfirmModal from '../../components/common/ConfirmModal'
@@ -133,7 +134,7 @@ const AdminShipmentDetailPage = () => {
   const canCancelShipment = ADMIN_CANCELABLE.includes(shipment?.status)
 
   return (
-    <section className="mx-auto w-full max-w-4xl space-y-4 pb-10">
+    <section className="mx-auto w-full max-w-6xl space-y-4 pb-10">
       {/* 목록의 검색 조건 · 쪽으로 돌아간다 (목록이 넘겨준 주소, 11-25) */}
       <Link to={`/admin/shipments${location.state?.listSearch ?? ''}`} className="inline-block text-sm text-gray-500 hover:text-blue-700">
         ← 배송 통합 검색으로
@@ -285,7 +286,7 @@ const AdminShipmentDetailPage = () => {
             </div>
             <div className="mt-4 grid gap-3 rounded-xl bg-gray-50 p-4 text-sm sm:grid-cols-3">
               <div><p className="text-xs text-gray-500">상차 예정일</p><p className="mt-1 font-semibold">{formatDateTime(shipment.pickupAt)}</p></div>
-              <div><p className="text-xs text-gray-500">예상 거리</p><p className="mt-1 font-semibold">{shipment.distanceKm ?? '-'}km</p></div>
+              <div><p className="text-xs text-gray-500">예상 거리</p><p className="mt-1 font-semibold">{formatKm(shipment.distanceKm)}</p></div>
               <div><p className="text-xs text-gray-500">예상 운송 시간</p><p className="mt-1 font-semibold">{shipment.durationMin != null ? `${shipment.durationMin}분` : '-'}</p></div>
             </div>
           </div>
