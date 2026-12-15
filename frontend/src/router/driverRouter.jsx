@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { isApp } from '../util/appUtil'
 
 const Loading = <div className="p-8 text-gray-500">불러오는 중...</div>
 
@@ -14,6 +15,7 @@ const DriverDispatchProcess = lazy(() => import('../pages/driver/DriverDispatchP
 const DriverMyDispatch = lazy(() => import('../pages/driver/DriverMyDispatchPage'))
 const DriverDispatchHistoryDetail = lazy(() => import('../pages/driver/DriverDispatchHistoryDetailPage'))
 const DriverSettlement = lazy(() => import('../pages/driver/DriverSettlementPage'))
+const DriverReviews = lazy(() => import('../pages/driver/DriverReviewsPage'))
 
 // 기사 화면 경로 (/driver/...) — 공통 파일: 화면을 추가할 때 PR로 경로를 더한다
 const driverRouter = () => [
@@ -29,6 +31,7 @@ const driverRouter = () => [
   { path: 'dispatches', element: <Suspense fallback={Loading}><DriverMyDispatch /></Suspense> },
   { path: 'dispatches/history/:applicationId', element: <Suspense fallback={Loading}><DriverDispatchHistoryDetail /></Suspense> },
   { path: 'settlements', element: <Suspense fallback={Loading}><DriverSettlement /></Suspense> },
+  ...(isApp ? [{ path: 'reviews', element: <Suspense fallback={Loading}><DriverReviews /></Suspense> }] : []),
 ]
 
 export default driverRouter

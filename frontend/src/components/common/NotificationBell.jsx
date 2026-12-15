@@ -49,7 +49,7 @@ const NotificationBell = ({ onNavigate }) => {
 
             {/* 드롭다운 — 좁은 화면에서는 종 위치와 상관없이 화면 양옆 16px 안에 고정 (종에 맞추면 왼쪽이 화면 밖으로 나감) */}
             {open && (
-                <div className="fixed inset-x-4 top-28 z-50 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-80">
+                <div className="app-popup-panel fixed inset-x-4 top-28 z-50 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-80">
                     <p className="border-b border-gray-100 px-4 py-3 text-sm font-bold text-gray-800">알림</p>
 
                     {notifications.length === 0 ? (
@@ -89,7 +89,7 @@ const NotificationBell = ({ onNavigate }) => {
 
             {/* 새 알림 토스트 (헤더 오른쪽 아래) */}
             {toast && (
-                <div className="fixed top-16 right-4 z-[100] w-80 max-w-[90vw] rounded-xl border border-blue-100 bg-white p-4 shadow-lg">
+                <div className="app-popup-panel fixed top-16 right-4 z-[100] w-80 max-w-[90vw] rounded-xl border border-blue-100 bg-white p-4 shadow-lg">
                     <p className="text-sm font-semibold text-gray-900">🔔 새 알림</p>
                     <p className="mt-1 text-sm text-gray-700">{toast.message}</p>
                 </div>
