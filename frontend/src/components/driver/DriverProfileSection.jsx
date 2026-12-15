@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getMyDriverProfile, updateMyDriverProfile } from '../../api/driverProfileApi'
 import DriverReviewModal from '../review/DriverReviewModal'
 
@@ -82,10 +83,16 @@ const DriverProfileSection = ({ appMember }) => {
           {!appProfile && <p className="mt-1 text-xs text-gray-500">면허, 경력, 보유 자격증명을 확인하고 수정할 수 있어요.</p>}
         </div>
         <div className={appProfile ? "flex flex-nowrap items-center gap-1.5" : "flex flex-wrap gap-2"}>
-          <button type="button" onClick={() => setShowReviews(true)} disabled={!profile}
-            className={`rounded-lg border border-blue-600 ${actionClass} text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50`}>
-            ★ 내 리뷰 보기
-          </button>
+          {appProfile ? (
+            <Link to="/driver/reviews" className={`inline-flex items-center justify-center rounded-lg border border-blue-600 ${actionClass} text-xs font-semibold text-blue-700 hover:bg-blue-50`}>
+              ★ 내 리뷰 보기
+            </Link>
+          ) : (
+            <button type="button" onClick={() => setShowReviews(true)} disabled={!profile}
+              className={`rounded-lg border border-blue-600 ${actionClass} text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50`}>
+              ★ 내 리뷰 보기
+            </button>
+          )}
           {profile && !editing && (
             <button type="button" onClick={startEditing}
               className={`rounded-lg bg-blue-700 ${actionClass} text-xs font-semibold text-white hover:bg-blue-800`}>

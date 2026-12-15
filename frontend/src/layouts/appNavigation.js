@@ -25,6 +25,7 @@ const PARENTS = [
   ['/driver/vehicles/register', '/driver/vehicles'],
   ['/driver/vehicles', '/driver/me'],
   ['/driver/inquiries', '/driver/me'],
+  ['/driver/reviews', '/driver/me'],
 ]
 
 export const parentPathOf = (path) => PARENTS.find(([prefix]) => path.startsWith(prefix))?.[1] ?? HOME_PATH
