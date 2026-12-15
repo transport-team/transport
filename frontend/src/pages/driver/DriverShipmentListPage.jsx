@@ -101,7 +101,7 @@ const DriverShipmentListPage = () => {
   })
 
   return (
-    <section className="grid gap-4">
+    <section className="grid min-w-0 gap-4">
       {/* 제목 · 설명은 웹에서만 — 앱(JIMGO 기사)은 아래 탭이 화면 이름을 알려 준다 */}
       {!isApp && (
         <>
@@ -132,12 +132,12 @@ const DriverShipmentListPage = () => {
               </button>
             ))}
           </div>
-          <div className="flex gap-2">
+          <div className="grid min-w-0 grid-cols-2 gap-2">
             <select
               aria-label="요청 차종"
               value={vehicleTypeFilter}
               onChange={(e) => setVehicleTypeFilter(e.target.value)}
-              className={APP_FILTER_CLASS}
+              className={`${APP_FILTER_CLASS} w-full`}
             >
               <option value="all">전체 차종</option>
               {activeVehicleTypes.map((type) => (
@@ -151,7 +151,7 @@ const DriverShipmentListPage = () => {
                 aria-label="상차 예정일"
                 value={pickupDateFilter}
                 onChange={(e) => setPickupDateFilter(e.target.value)}
-                className={`${APP_FILTER_CLASS} ${pickupDateFilter ? '' : '[&::-webkit-datetime-edit]:text-transparent'}`}
+                className={`${APP_FILTER_CLASS} w-full ${pickupDateFilter ? '' : '[&::-webkit-datetime-edit]:text-transparent'}`}
               />
               {!pickupDateFilter && (
                 <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-700">
@@ -240,129 +240,66 @@ const DriverShipmentListPage = () => {
           선택한 조건에 맞는 운송 요청이 없습니다.
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid min-w-0 gap-4">
 
           {filteredShipments.map((shipment) => (
             <Link
               key={shipment.shipmentId}
               to={`/driver/shipments/${shipment.shipmentId}`}
-              className={`relative block w-full cursor-pointer overflow-hidden rounded-xl border p-5 text-inherit no-underline shadow-sm transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-green-200 ${shipment.alreadyApplied
+              className={`block min-h-11 min-w-0 w-full rounded-xl border p-3.5 text-inherit no-underline shadow-sm transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-green-200 ${shipment.alreadyApplied
                 ? 'border-green-200 bg-green-50'
                 : shipment.canApply
                   ? 'border-gray-200 bg-white'
                   : 'border-gray-300 bg-gray-100'
                 }`}
             >
-              {/* 신청 불가 카드에 회색 반투명 막 표시 */}
-              {!shipment.canApply && !shipment.alreadyApplied && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-10 rounded-xl bg-gray-300/35"
-                />
-              )}
-
-              {/* 이미 신청한 카드에는 연한 초록색 막 표시 */}
-              {shipment.alreadyApplied && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-10 rounded-xl bg-green-200/30"
-                />
-              )}
-
-              <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-center">
-
-                {/* 왼쪽: 화물명 및 운송 경로 */}
-                <div className="min-w-0">
-                  <div className="mb-3 flex flex-wrap items-center gap-3">
-                    <h2 className="text-lg font-bold text-gray-900">
-                      {shipment.cargoName}
-                    </h2>
-
-                    <span
-                      className={`relative z-20 rounded-full px-3 py-1 text-xs font-semibold ${shipment.alreadyApplied
-                        ? 'bg-green-200 text-green-800'
-                        : shipment.canApply
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-gray-300 text-gray-700'
-                        }`}
-                    >
-                      {shipment.alreadyApplied ? '이미 신청함' : shipment.canApply ? '배차 신청 가능' : '배차 신청 불가'}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 rounded-lg bg-white/70 p-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="mb-1 text-xs text-gray-500">출발지</p>
-                      <p className="text-sm font-semibold text-gray-900">
-                        {shipment.originAddress}
-                      </p>
-                    </div>
-
-                    <span className="text-lg font-bold text-blue-500">→</span>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="mb-1 text-xs text-gray-500">도착지</p>
-                      <p className="text-sm font-semibold text-gray-900">
-                        {shipment.destAddress}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 오른쪽: 운송 정보 및 운임 */}
-                <div className="grid grid-cols-2 gap-3 text-sm lg:border-l lg:border-gray-300 lg:pl-5">
-                  <div>
-                    <p className="text-xs text-gray-500">화물 무게</p>
-                    <p className="font-semibold text-gray-800">
-                      {shipment.cargoWeightKg}kg
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-gray-500">요청 차종</p>
-                    <p className="font-semibold text-gray-800">
-                      {vehicleTypeNames[shipment.vehicleTypeId] || '-'}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-gray-500">상차 예정일</p>
-                    <p className="font-semibold text-gray-800">
-                      {formatDateTime(shipment.pickupAt)}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-gray-500">예상 운임</p>
-                    <p className="text-lg font-bold text-blue-600">
-                      {shipment.fare.toLocaleString('ko-KR')}원
-                    </p>
-                  </div>
-                </div>
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${shipment.alreadyApplied
+                    ? 'bg-green-100 text-green-700'
+                    : shipment.canApply
+                      ? 'bg-blue-50 text-blue-700'
+                      : 'bg-gray-200 text-gray-700'
+                    }`}
+                >
+                  {shipment.alreadyApplied ? '이미 신청함' : shipment.canApply ? '신청 가능' : '신청 불가'}
+                </span>
+                <span className="max-w-full truncate text-[11px] text-gray-500">
+                  상차 {formatDateTime(shipment.pickupAt)}
+                </span>
               </div>
-
-              {/* 배차 신청 불가 사유 */}
+              <div className="mt-2 flex min-w-0 items-center gap-2 text-xs text-gray-700">
+                <span className="min-w-0 flex-1 truncate">{shipment.originAddress}</span>
+                <span className="shrink-0 text-gray-400" aria-hidden="true">→</span>
+                <span className="min-w-0 flex-1 truncate text-right">{shipment.destAddress}</span>
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-3 border-t border-gray-100 pt-2">
+                <div className="min-w-0">
+                  <h2 className="truncate text-sm font-semibold text-gray-900">
+                    {shipment.cargoName}
+                  </h2>
+                  <p className="mt-0.5 truncate text-[11px] text-gray-500">
+                    {vehicleTypeNames[shipment.vehicleTypeId] || '차종 미정'}
+                    {' · '}
+                    {shipment.cargoWeightKg}kg
+                  </p>
+                </div>
+                <span className="shrink-0 text-sm font-bold text-blue-700">
+                  {Number(shipment.fare || 0).toLocaleString('ko-KR')}원
+                </span>
+              </div>
               {!shipment.alreadyApplied && shipment.blockReasons?.length > 0 && (
-                <div className="relative z-20 mt-4 space-y-1">
-                  {shipment.blockReasons.map((reason, index) => (
-                    <p key={index} className="text-sm font-bold text-red-600">
-                      ⛔ {reason}
-                    </p>
-                  ))}
-                </div>
+                <p className="mt-2 truncate text-xs font-semibold text-red-600">
+                  신청 불가: {shipment.blockReasons[0]}
+                  {shipment.blockReasons.length > 1 && ` 외 ${shipment.blockReasons.length - 1}건`}
+                </p>
               )}
-
-              {/* 주의사항 */}
               {shipment.warningMessages?.length > 0 && (
-                <div className="relative z-20 mt-2 space-y-1">
-                  {shipment.warningMessages.map((message, index) => (
-                    <p key={index} className="text-sm font-bold text-amber-700">
-                      ⚠️ {message}
-                    </p>
-                  ))}
-                </div>
+                <p className="mt-1 truncate text-xs font-semibold text-amber-700">
+                  주의: {shipment.warningMessages[0]}
+                  {shipment.warningMessages.length > 1 && ` 외 ${shipment.warningMessages.length - 1}건`}
+                </p>
               )}
-
             </Link>
           ))}
 

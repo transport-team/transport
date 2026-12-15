@@ -212,7 +212,7 @@ const DriverDispatchProcessPage = () => {
                 <StatusBadge status={shipment.status} />
             </div>
 
-            <ShipmentProgress status={shipment.status} />
+            <ShipmentProgress status={shipment.status} compact />
 
             {/* 화물 정보 */}
             <DriverCargoCard
@@ -336,7 +336,7 @@ const DriverDispatchProcessPage = () => {
             )}
 
             {/* 이미 서버에 저장된 사진: 새로고침 후에도 조회 가능, 읽기 전용 */}
-            <ShipmentPhotoGallery shipmentId={shipmentId} refreshKey={uploadedCount} />
+            <ShipmentPhotoGallery shipmentId={shipmentId} refreshKey={uploadedCount} compact />
 
             {/* 다음 단계 버튼 (현재 상태에 맞는 버튼 하나) */}
             {/* 앱(JIMGO 기사)은 화면 아래에 고정, 실패 이유도 버튼 바로 위에 */}

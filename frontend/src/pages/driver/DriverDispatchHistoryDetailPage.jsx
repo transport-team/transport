@@ -124,7 +124,9 @@ const DriverDispatchHistoryDetailPage = () => {
             </span>
           </div>
 
-          {history.applicationStatus === 'SELECTED' && <ShipmentProgress status={history.shipmentStatus} />}
+          {history.applicationStatus === 'SELECTED' && (
+            <ShipmentProgress status={history.shipmentStatus} compact />
+          )}
 
           {/* 운송 경로 */}
           <DriverRouteCard
@@ -148,7 +150,7 @@ const DriverDispatchHistoryDetailPage = () => {
           {/* 선정된 기사에게만 이전에 등록된 배송 증빙을 조회 전용으로 제공 */}
           {history.applicationStatus === 'SELECTED' && (
             <div className="space-y-2">
-              <ShipmentPhotoGallery shipmentId={history.shipmentId} />
+              <ShipmentPhotoGallery shipmentId={history.shipmentId} compact />
               <p className="text-xs text-gray-500">
                 지난 운송의 사진은 조회만 가능하며 추가하거나 삭제할 수 없습니다.
               </p>

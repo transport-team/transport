@@ -9,7 +9,6 @@ import StatusBadge from '../../components/common/StatusBadge'
 import { shipmentStatusBadge, shipmentStatusLabel } from '../../util/shipmentStatusUtil'
 import { formatDateTime } from '../../util/formatUtil'
 import { isApp } from '../../util/appUtil'
-import useVehicleTypeNames from '../../hooks/useVehicleTypeNames'
 
 // 기사: 내가 신청한 운송 요청 및 배차 내역 관리
 const DriverMyDispatchPage = () => {
@@ -135,9 +134,6 @@ const DriverMyDispatchPage = () => {
     { id: 'history', label: '지난 내역' },
   ]
 
-  // 차종 이름은 차종 목록 API에서 (관리자가 바꾼 이름 그대로, 11-26)
-  const vehicleTypeNames = useVehicleTypeNames()
-
   // 지난 내역의 신청 상태 이름 · 배지 색 (선정된 신청은 배송 상태라 공통 표 util/shipmentStatusUtil.js를 쓴다)
   const applicationStatusNames = {
     WITHDRAWN: '신청 취소',
@@ -152,7 +148,7 @@ const DriverMyDispatchPage = () => {
   }
 
   return (
-    <section className="grid gap-5">
+    <section className="grid min-w-0 gap-5">
       {/* 기사 홈으로 돌아가기 — 앱(JIMGO 기사)은 아래 탭이 같은 역할 */}
       {!isApp && (
         <Link
@@ -176,7 +172,7 @@ const DriverMyDispatchPage = () => {
       )}
 
       {/* 배차 상태별 탭 */}
-      <div className="grid grid-cols-3 gap-2 rounded-xl bg-gray-100 p-1">
+      <div className="grid min-w-0 grid-cols-3 gap-2 rounded-xl bg-gray-100 p-1">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -194,7 +190,7 @@ const DriverMyDispatchPage = () => {
 
       {/* 신청 대기 목록 */}
       {activeTab === 'pending' && (
-        <div className="grid gap-4">
+        <div className="grid min-w-0 gap-4">
           {loading ? (
             <p className="text-gray-500">불러오는 중...</p>
           ) : error ? (
@@ -218,77 +214,29 @@ const DriverMyDispatchPage = () => {
               <Link
                 key={shipment.shipmentId}
                 to={`/driver/shipments/${shipment.shipmentId}?from=my-dispatches`}
-                className="block w-full rounded-xl border border-green-100 bg-green-50 p-5 text-inherit no-underline shadow-sm transition-shadow hover:shadow-md"
+                className="block min-h-11 min-w-0 w-full rounded-xl border border-green-100 bg-white p-3.5 text-inherit no-underline shadow-sm transition-shadow hover:shadow-md"
               >
-                <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-center">
-
-                  {/* 왼쪽: 화물명 및 운송 경로 */}
-                  <div className="min-w-0">
-                    <div className="mb-3 flex flex-wrap items-center gap-3">
-                      <h2 className="text-lg font-bold text-gray-900">
-                        {shipment.cargoName}
-                      </h2>
-
-                      <span className="rounded-full bg-green-200 px-3 py-1 text-xs font-semibold text-green-800">
-                        신청 대기 중
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3 rounded-lg bg-white/80 p-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="mb-1 text-xs text-gray-500">출발지</p>
-                        <p className="text-sm font-semibold text-gray-900">
-                          {shipment.originAddress}
-                        </p>
-                      </div>
-
-                      <span className="text-lg font-bold text-blue-500">→</span>
-
-                      <div className="min-w-0 flex-1">
-                        <p className="mb-1 text-xs text-gray-500">도착지</p>
-                        <p className="text-sm font-semibold text-gray-900">
-                          {shipment.destAddress}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 오른쪽: 운송 정보 및 운임 */}
-                  <div className="grid grid-cols-2 gap-3 text-sm lg:border-l lg:border-green-100 lg:pl-5">
-                    <div>
-                      <p className="text-xs text-gray-500">화물 무게</p>
-                      <p className="font-semibold text-gray-800">
-                        {shipment.cargoWeightKg}kg
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-gray-500">요청 차종</p>
-                      <p className="font-semibold text-gray-800">
-                        {vehicleTypeNames[shipment.vehicleTypeId] || '-'}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-gray-500">상차 예정일</p>
-                      <p className="font-semibold text-gray-800">
-                        {formatDateTime(shipment.pickupAt, '정보 없음')}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-gray-500">예상 운임</p>
-                      <p className="text-lg font-bold text-blue-600">
-                        {shipment.fare.toLocaleString('ko-KR')}원
-                      </p>
-                    </div>
-                  </div>
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                  <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
+                    신청 대기 중
+                  </span>
+                  <span className="max-w-full truncate text-[11px] text-gray-500">
+                    상차 {formatDateTime(shipment.pickupAt, '정보 없음')}
+                  </span>
                 </div>
-
-                {/* 상세 페이지 이동 안내 */}
-                <p className="mt-4 border-t border-green-100 pt-3 text-right text-sm font-semibold text-green-700">
-                  운송 요청 상세 보기 →
-                </p>
+                <div className="mt-2 flex min-w-0 items-center gap-2 text-xs text-gray-700">
+                  <span className="min-w-0 flex-1 truncate">{shipment.originAddress}</span>
+                  <span className="shrink-0 text-gray-400" aria-hidden="true">→</span>
+                  <span className="min-w-0 flex-1 truncate text-right">{shipment.destAddress}</span>
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-3 border-t border-gray-100 pt-2">
+                  <h2 className="min-w-0 truncate text-sm font-semibold text-gray-900">
+                    {shipment.cargoName}
+                  </h2>
+                  <span className="shrink-0 text-sm font-bold text-blue-700">
+                    {Number(shipment.fare || 0).toLocaleString('ko-KR')}원
+                  </span>
+                </div>
               </Link>
             ))
 
@@ -299,7 +247,7 @@ const DriverMyDispatchPage = () => {
 
       {/* 배차 확정 목록 */}
       {activeTab === 'assigned' && (
-        <div className="grid gap-4">
+        <div className="grid min-w-0 gap-4">
           {assignedLoading ? (
             <p className="text-gray-500">불러오는 중...</p>
           ) : assignedError ? (
@@ -318,75 +266,29 @@ const DriverMyDispatchPage = () => {
               <Link
                 key={dispatch.dispatchId}
                 to={`/driver/dispatches/${dispatch.shipmentId}`}
-                className="block w-full rounded-xl border border-gray-200 bg-white p-5 text-inherit no-underline shadow-sm transition-shadow hover:shadow-md"
+                className="block min-h-11 min-w-0 w-full rounded-xl border border-gray-200 bg-white p-3.5 text-inherit no-underline shadow-sm transition-shadow hover:shadow-md"
               >
-                <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-center">
-
-                  {/* 왼쪽: 화물명 및 운송 경로 */}
-                  <div className="min-w-0">
-                    <div className="mb-3 flex flex-wrap items-center gap-3">
-                      <h2 className="text-lg font-bold text-gray-900">
-                        {dispatch.cargoName}
-                      </h2>
-
-                      <StatusBadge status={dispatch.status} />
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 p-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="mb-1 text-xs text-gray-500">출발지</p>
-                        <p className="text-sm font-semibold text-gray-900">
-                          {dispatch.originAddress}
-                        </p>
-                      </div>
-
-                      <span className="text-lg font-bold text-blue-500">→</span>
-
-                      <div className="min-w-0 flex-1">
-                        <p className="mb-1 text-xs text-gray-500">도착지</p>
-                        <p className="text-sm font-semibold text-gray-900">
-                          {dispatch.destAddress}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 오른쪽: 운송 정보 및 운임 */}
-                  <div className="grid grid-cols-2 gap-3 text-sm lg:border-l lg:border-gray-200 lg:pl-5">
-                    <div>
-                      <p className="text-xs text-gray-500">화물 무게</p>
-                      <p className="font-semibold text-gray-800">
-                        {dispatch.cargoWeightKg}kg
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-gray-500">요청 차종</p>
-                      <p className="font-semibold text-gray-800">
-                        {vehicleTypeNames[dispatch.vehicleTypeId] || '-'}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-gray-500">상차 예정일</p>
-                      <p className="font-semibold text-gray-800">
-                        {formatDateTime(dispatch.pickupAt, '정보 없음')}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-gray-500">예상 운임</p>
-                      <p className="text-lg font-bold text-blue-600">
-                        {dispatch.fare.toLocaleString('ko-KR')}원
-                      </p>
-                    </div>
-                  </div>
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                  <span className="[&_.rounded-full]:px-2 [&_.rounded-full]:py-0.5">
+                    <StatusBadge status={dispatch.status} size="sm" />
+                  </span>
+                  <span className="max-w-full truncate text-[11px] text-gray-500">
+                    상차 {formatDateTime(dispatch.pickupAt, '정보 없음')}
+                  </span>
                 </div>
-
-                {/* 배송 진행 상세 페이지 이동 */}
-                <p className="mt-4 border-t border-gray-100 pt-3 text-right text-sm font-semibold text-blue-600">
-                  배송 진행 상세 보기 →
-                </p>
+                <div className="mt-2 flex min-w-0 items-center gap-2 text-xs text-gray-700">
+                  <span className="min-w-0 flex-1 truncate">{dispatch.originAddress}</span>
+                  <span className="shrink-0 text-gray-400" aria-hidden="true">→</span>
+                  <span className="min-w-0 flex-1 truncate text-right">{dispatch.destAddress}</span>
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-3 border-t border-gray-100 pt-2">
+                  <h2 className="min-w-0 truncate text-sm font-semibold text-gray-900">
+                    {dispatch.cargoName}
+                  </h2>
+                  <span className="shrink-0 text-sm font-bold text-blue-700">
+                    {Number(dispatch.fare || 0).toLocaleString('ko-KR')}원
+                  </span>
+                </div>
               </Link>
             ))
 
@@ -397,7 +299,7 @@ const DriverMyDispatchPage = () => {
 
       {/* 지난 배차 신청 및 배송 내역 */}
       {activeTab === 'history' && (
-        <div className="grid gap-4">
+        <div className="grid min-w-0 gap-4">
           {historyLoading ? (
             <p className="text-gray-500">불러오는 중...</p>
           ) : historyError ? (
@@ -420,93 +322,36 @@ const DriverMyDispatchPage = () => {
                 <Link
                   key={history.applicationId}
                   to={`/driver/dispatches/history/${history.applicationId}`}
-                  className="block rounded-xl border border-gray-200 bg-white p-5 text-inherit no-underline shadow-sm transition-shadow hover:shadow-md"
+                  className="block min-h-11 min-w-0 rounded-xl border border-gray-200 bg-white p-3.5 text-inherit no-underline shadow-sm transition-shadow hover:shadow-md"
                 >
-                  <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-center">
-
-                    {/* 왼쪽: 화물명 및 운송 경로 */}
-                    <div className="min-w-0">
-                      <div className="mb-3 flex flex-wrap items-center gap-3">
-                        <h2 className="text-lg font-bold text-gray-900">
-                          {history.cargoName}
-                        </h2>
-
-                        <span
-                          className={`rounded-full border px-3 py-1 text-xs font-bold ${applicationStatusColors[status] ?? shipmentStatusBadge(status)}`}
-                        >
-                          {applicationStatusNames[status] ?? shipmentStatusLabel(status)}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 p-3">
-                        <div className="min-w-0 flex-1">
-                          <p className="mb-1 text-xs text-gray-500">출발지</p>
-                          <p className="text-sm font-semibold text-gray-900">
-                            {history.originAddress}
-                          </p>
-                        </div>
-
-                        <span className="text-lg font-bold text-blue-500">→</span>
-
-                        <div className="min-w-0 flex-1">
-                          <p className="mb-1 text-xs text-gray-500">도착지</p>
-                          <p className="text-sm font-semibold text-gray-900">
-                            {history.destAddress}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* 오른쪽: 운송 정보 */}
-                    <div className="grid grid-cols-2 gap-3 text-sm lg:border-l lg:border-gray-200 lg:pl-5">
-                      <div>
-                        <p className="text-xs text-gray-500">화물 무게</p>
-                        <p className="font-semibold text-gray-800">
-                          {history.cargoWeightKg}kg
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-xs text-gray-500">요청 차종</p>
-                        <p className="font-semibold text-gray-800">
-                          {vehicleTypeNames[history.vehicleTypeId] || '-'}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-xs text-gray-500">상차 예정일</p>
-                        <p className="font-semibold text-gray-800">
-                          {formatDateTime(history.pickupAt, '정보 없음')}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-xs text-gray-500">예상 운임</p>
-                        <p className="text-lg font-bold text-blue-600">
-                          {history.fare?.toLocaleString('ko-KR') ?? '0'}원
-                        </p>
-                      </div>
-                    </div>
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-xs font-bold ${applicationStatusColors[status] ?? shipmentStatusBadge(status)}`}
+                    >
+                      {applicationStatusNames[status] ?? shipmentStatusLabel(status)}
+                    </span>
+                    <span className="max-w-full truncate text-[11px] text-gray-500">
+                      {formatDateTime(
+                        history.applicationStatus === 'SELECTED' && history.shipmentStatus === 'COMPLETED'
+                          ? history.completedAt
+                          : history.updatedAt,
+                        '정보 없음',
+                      )}
+                    </span>
                   </div>
-
-                  {/* 신청 기록 정보 */}
-                  <p className="mt-4 border-t border-gray-100 pt-3 text-right text-xs text-gray-500">
-                    {history.applicationStatus === 'SELECTED' &&
-                      history.shipmentStatus === 'COMPLETED'
-                      ? '배송 완료 일시'
-                      : '최근 변경 일시'}: {' '}
-
-                    {formatDateTime(
-                      history.applicationStatus === 'SELECTED' && history.shipmentStatus === 'COMPLETED'
-                        ? history.completedAt
-                        : history.updatedAt,
-                      '정보 없음',
-                    )}
-                  </p>
-
-                  <p className="mt-2 text-right text-sm font-semibold text-blue-600">
-                    지난 내역 상세 보기 →
-                  </p>
+                  <div className="mt-2 flex min-w-0 items-center gap-2 text-xs text-gray-700">
+                    <span className="min-w-0 flex-1 truncate">{history.originAddress}</span>
+                    <span className="shrink-0 text-gray-400" aria-hidden="true">→</span>
+                    <span className="min-w-0 flex-1 truncate text-right">{history.destAddress}</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-3 border-t border-gray-100 pt-2">
+                    <h2 className="min-w-0 truncate text-sm font-semibold text-gray-900">
+                      {history.cargoName}
+                    </h2>
+                    <span className="shrink-0 text-sm font-bold text-blue-700">
+                      {Number(history.fare || 0).toLocaleString('ko-KR')}원
+                    </span>
+                  </div>
                 </Link>
               )
             })
