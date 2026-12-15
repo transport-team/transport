@@ -43,7 +43,9 @@ const DriverHomePage = () => {
         block: 'start',
       })
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      const scrollArea = isApp ? document.querySelector('.driver-app-tab-content') : null
+      if (scrollArea) scrollArea.scrollTo({ top: 0, behavior: 'smooth' })
+      else window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }, [hash])
   const [currentMonth, setCurrentMonth] = useState(() => {
@@ -397,29 +399,29 @@ const DriverHomePage = () => {
 
   // 일정 상태 범례 — 웹은 달력 위, 앱(JIMGO 기사)은 달력 아래 (휴무 · 근무시간 변경도 칸 안과 같은 원)
   const scheduleLegend = (
-    <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-gray-600 sm:gap-x-4 sm:text-sm">
-      <div className="flex items-center gap-2">
-        <span className="h-4 w-4 rounded-full bg-green-500" />
+    <div className={isApp ? 'mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] leading-4 text-gray-600' : 'mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-gray-600 sm:gap-x-4 sm:text-sm'}>
+      <div className={isApp ? 'flex items-center gap-1' : 'flex items-center gap-2'}>
+        <span className={isApp ? 'h-2 w-2 shrink-0 rounded-full bg-green-500' : 'h-4 w-4 rounded-full bg-green-500'} />
         신청 대기
       </div>
 
-      <div className="flex items-center gap-2">
-        <span className="h-4 w-4 rounded-full bg-blue-500" />
+      <div className={isApp ? 'flex items-center gap-1' : 'flex items-center gap-2'}>
+        <span className={isApp ? 'h-2 w-2 shrink-0 rounded-full bg-blue-500' : 'h-4 w-4 rounded-full bg-blue-500'} />
         배차 확정 · 진행 중
       </div>
 
-      <div className="flex items-center gap-2">
-        <span className="h-4 w-4 rounded-full bg-purple-500" />
+      <div className={isApp ? 'flex items-center gap-1' : 'flex items-center gap-2'}>
+        <span className={isApp ? 'h-2 w-2 shrink-0 rounded-full bg-purple-500' : 'h-4 w-4 rounded-full bg-purple-500'} />
         배송 완료
       </div>
 
-      <div className="flex items-center gap-2">
-        <span className={isApp ? 'h-4 w-4 rounded-full bg-slate-400' : 'h-4 w-4 rounded bg-slate-300'} />
+      <div className={isApp ? 'flex items-center gap-1' : 'flex items-center gap-2'}>
+        <span className={isApp ? 'h-2 w-2 shrink-0 rounded-full bg-slate-400' : 'h-4 w-4 rounded bg-slate-300'} />
         휴무일
       </div>
 
-      <div className="flex items-center gap-2">
-        <span className={isApp ? 'h-4 w-4 rounded-full border-2 border-emerald-500 bg-white' : 'h-4 w-4 rounded border border-emerald-300 bg-emerald-100'} />
+      <div className={isApp ? 'flex items-center gap-1' : 'flex items-center gap-2'}>
+        <span className={isApp ? 'h-2 w-2 shrink-0 rounded-full border border-emerald-500 bg-white' : 'h-4 w-4 rounded border border-emerald-300 bg-emerald-100'} />
         근무시간 변경 (기본 월~토 09~18시)
       </div>
     </div>
@@ -521,21 +523,21 @@ const DriverHomePage = () => {
 
       <div
         id="driver-schedule"
-        className="min-w-0 scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-6"
+        className={`min-w-0 scroll-mt-24 rounded-2xl border border-slate-200 bg-white shadow-sm ${isApp ? 'p-2.5' : 'p-3 sm:p-6'}`}
       >
 
         {/* 달력 제목 및 월 이동 */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">
+        <div className={`flex flex-wrap items-center justify-between ${isApp ? 'gap-1.5' : 'gap-3'}`}>
+          <div className={isApp ? 'sr-only' : undefined}>
+            <h2 className={`font-bold text-gray-900 ${isApp ? 'text-base' : 'text-lg'}`}>
               월간 배차 일정
             </h2>
-            <p className="mt-1 text-xs text-gray-500">
+            <p className={`text-xs text-gray-500 ${isApp ? 'mt-0.5' : 'mt-1'}`}>
               상차 예정일을 기준으로 표시합니다.
             </p>
           </div>
 
-          <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-start sm:gap-2">
+          <div className={`flex w-full items-center justify-between gap-1.5 ${isApp ? '' : 'sm:w-auto sm:justify-start sm:gap-2'}`}>
             {/* 앱(JIMGO 기사)은 '오늘' 버튼 없이 ‹ 월 › 만 */}
             {!isApp && (
               <button
@@ -555,7 +557,7 @@ const DriverHomePage = () => {
               ‹
             </button>
 
-            <span className="min-w-0 flex-1 text-center text-sm font-bold text-gray-900 sm:min-w-28 sm:flex-none sm:text-lg">
+            <span className={`min-w-0 flex-1 text-center text-sm font-bold text-gray-900 ${isApp ? '' : 'sm:min-w-28 sm:flex-none sm:text-lg'}`}>
               {currentMonth.year}년 {currentMonth.month + 1}월
             </span>
 
@@ -573,11 +575,11 @@ const DriverHomePage = () => {
         {!isApp && scheduleLegend}
 
         {/* 달력 */}
-        <div className="mt-5 grid min-w-0 grid-cols-7 gap-0.5 sm:gap-2">
+        <div className={`grid min-w-0 grid-cols-7 gap-0.5 ${isApp ? 'mt-1.5' : 'mt-5 sm:gap-2'}`}>
           {['일', '월', '화', '수', '목', '금', '토'].map((day) => (
             <div
               key={day}
-              className="py-3 text-center text-sm font-semibold text-gray-600 sm:text-base"
+              className={`text-center font-semibold text-gray-600 ${isApp ? 'py-1 text-xs' : 'py-3 text-sm sm:text-base'}`}
             >
               {day}
             </div>
@@ -628,7 +630,7 @@ const DriverHomePage = () => {
                   setWorkEditing(false)
                   setWorkForm({ date: '', start: '', end: '' })
                 }}
-                className={`flex min-h-[82px] min-w-0 flex-col items-center rounded-lg border p-0.5 transition sm:min-h-[116px] sm:rounded-xl sm:border-2 sm:p-3 ${isToday
+                className={`flex min-w-0 flex-col items-center rounded-lg border transition ${isApp ? 'min-h-[44px] justify-center px-0.5 py-0.5' : 'min-h-[82px] p-0.5 sm:min-h-[116px] sm:rounded-xl sm:border-2 sm:p-3'} ${isToday
                   ? 'border-amber-400 bg-amber-50 ring-2 ring-amber-100'
                   : isOff
                     ? 'border-slate-300 bg-slate-100 hover:bg-slate-200'
@@ -638,7 +640,7 @@ const DriverHomePage = () => {
                   }`}
               >
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold sm:h-10 sm:w-10 sm:text-lg ${isToday
+                  className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${isApp ? 'h-6 w-6 text-[13px]' : 'h-7 w-7 text-sm sm:h-10 sm:w-10 sm:text-lg'} ${isToday
                     ? 'bg-amber-500 font-bold text-white'
                     : 'text-gray-900'
                     }`}
@@ -655,31 +657,31 @@ const DriverHomePage = () => {
                   </span>
                 ))}
 
-                <div className="mt-1 flex flex-wrap justify-center gap-0.5 sm:mt-2 sm:gap-1.5">
+                <div className={`flex flex-wrap justify-center gap-0.5 ${isApp ? 'mt-0.5 min-h-[6px] w-full' : 'mt-1 sm:mt-2 sm:gap-1.5'}`}>
                   {pendingCount > 0 && (
                     <span
                       title={`신청 대기 ${pendingCount}건`}
-                      className="h-2.5 w-2.5 rounded-full bg-green-500 shadow-sm sm:h-4 sm:w-4"
+                      className={isApp ? 'h-1.5 w-1.5 shrink-0 rounded-full bg-green-500' : 'h-2.5 w-2.5 rounded-full bg-green-500 shadow-sm sm:h-4 sm:w-4'}
                     />
                   )}
 
                   {assignedCount > 0 && (
                     <span
                       title={`배차 확정 ${assignedCount}건`}
-                      className="h-2.5 w-2.5 rounded-full bg-blue-500 shadow-sm sm:h-4 sm:w-4"
+                      className={isApp ? 'h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500' : 'h-2.5 w-2.5 rounded-full bg-blue-500 shadow-sm sm:h-4 sm:w-4'}
                     />
                   )}
 
                   {completedCount > 0 && (
                     <span
                       title={`배송 완료 ${completedCount}건`}
-                      className="h-2.5 w-2.5 rounded-full bg-purple-500 shadow-sm sm:h-4 sm:w-4"
+                      className={isApp ? 'h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500' : 'h-2.5 w-2.5 rounded-full bg-purple-500 shadow-sm sm:h-4 sm:w-4'}
                     />
                   )}
 
                   {/* 앱(JIMGO 기사): 휴무 · 근무시간 변경도 글자 대신 원 (변경은 신청 대기와 헷갈리지 않게 속이 빈 원) */}
                   {isApp && isOff && (
-                    <span title="휴무" className="h-2.5 w-2.5 rounded-full bg-slate-400 shadow-sm sm:h-4 sm:w-4">
+                    <span title="휴무" className={isApp ? 'h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400' : 'h-2.5 w-2.5 rounded-full bg-slate-400 shadow-sm sm:h-4 sm:w-4'}>
                       <span className="sr-only">휴무</span>
                     </span>
                   )}
@@ -687,7 +689,7 @@ const DriverHomePage = () => {
                   {isApp && !isOff && isChangedWorkTime && (
                     <span
                       title={`근무시간 변경 ${hhmm(work.startTime)} ~ ${hhmm(work.endTime)}${work.overnight ? ' (다음 날)' : ''}`}
-                      className="h-2.5 w-2.5 rounded-full border-2 border-emerald-500 bg-white sm:h-4 sm:w-4"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full border border-emerald-500 bg-white"
                     >
                       <span className="sr-only">근무시간 변경</span>
                     </span>
@@ -734,7 +736,7 @@ const DriverHomePage = () => {
         )}
 
         {/* 선택 날짜의 운송 일정 */}
-        <div className="mt-6 border-t border-gray-100 pt-5">
+        <div className={`border-t border-gray-100 ${isApp ? 'mt-3 pt-3' : 'mt-6 pt-5'}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-bold text-gray-900">
               {selectedDate.replaceAll('-', '. ')} 일정

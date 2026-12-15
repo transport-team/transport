@@ -13,7 +13,7 @@ const ErrorPage = () => {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-gray-50 px-4">
+    <main className="app-compact-content app-error-content grid min-h-screen place-items-center bg-gray-50 px-4">
       <section
         role="alert"
         className="grid max-w-md justify-items-center gap-3 rounded-lg border border-border bg-surface p-8 text-center"

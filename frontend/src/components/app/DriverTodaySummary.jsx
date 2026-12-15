@@ -23,8 +23,8 @@ const thisMonthKey = () => {
 }
 
 const CountLink = ({ to, label, count, loading, accent }) => (
-  <Link to={to} className="grid justify-items-center gap-1 py-2">
-    <span className={`text-2xl font-extrabold ${accent}`}>{loading ? '–' : count}</span>
+  <Link to={to} className="grid justify-items-center gap-0.5 py-1">
+    <span className={`text-[22px] leading-7 font-extrabold ${accent}`}>{loading ? '–' : count}</span>
     <span className="text-xs font-medium text-slate-500">{label}</span>
   </Link>
 )
@@ -44,12 +44,12 @@ const DriverTodaySummary = ({ pendingShipments, assignedDispatches, completedShi
       </div>
 
       {!loading && current && (
-        <div className="grid gap-3 rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
+        <div className="grid gap-2 rounded-2xl border border-blue-100 bg-white p-3 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-bold text-primary">지금 처리할 운송</p>
             <StatusBadge status={current.status} size="sm" />
           </div>
-          <p className="text-lg leading-snug font-bold text-slate-900">{current.cargoName}</p>
+          <h2 className="text-base leading-snug font-bold text-slate-900">{current.cargoName}</h2>
           <div className="grid gap-1 rounded-xl bg-slate-50 p-3 text-sm">
             <p className="flex gap-2"><span className="shrink-0 text-slate-500">출발</span><span className="min-w-0 font-medium text-slate-800">{current.originAddress}</span></p>
             <p className="flex gap-2"><span className="shrink-0 text-slate-500">도착</span><span className="min-w-0 font-medium text-slate-800">{current.destAddress}</span></p>
@@ -57,7 +57,7 @@ const DriverTodaySummary = ({ pendingShipments, assignedDispatches, completedShi
           </div>
           <Link
             to={`/driver/dispatches/${current.shipmentId}`}
-            className="flex h-13 items-center justify-center rounded-2xl bg-primary text-base font-bold text-white"
+            className="flex min-h-[38px] items-center justify-center rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-white"
           >
             배송 처리하기
           </Link>
@@ -73,7 +73,7 @@ const DriverTodaySummary = ({ pendingShipments, assignedDispatches, completedShi
         <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm">
           <p className="text-[15px] font-semibold text-slate-800">지금 진행 중인 운송이 없어요</p>
           <p className="text-sm text-slate-500">운송 요청에 지원하고 고객의 선택을 기다려 보세요.</p>
-          <Link to="/driver/shipments" className="flex h-12 items-center justify-center rounded-2xl bg-primary text-[15px] font-bold text-white">
+          <Link to="/driver/shipments" className="flex min-h-11 items-center justify-center rounded-xl bg-primary px-3 py-2 text-sm font-bold text-white">
             운송 요청 보러 가기
           </Link>
         </div>

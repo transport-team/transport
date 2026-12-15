@@ -18,11 +18,11 @@ const SIGNUP_NOTICE = {
 // 웹 · 앱(JIMGO 기사) 화면 모양 — 로그인 처리는 같다
 const UI = isApp
   ? {
-    title: 'text-[26px] leading-snug font-extrabold text-slate-900',
+    title: 'text-xl leading-snug font-extrabold text-slate-900',
     notice: 'rounded-xl p-3.5 text-sm',
     label: 'grid gap-1.5 text-sm',
-    input: 'h-13 rounded-2xl border border-slate-200 bg-slate-50 px-4 text-base focus:border-primary focus:bg-white focus:outline-none',
-    button: 'mt-2 h-14 rounded-2xl bg-primary text-base font-bold text-white disabled:opacity-60',
+    input: 'h-12 rounded-2xl border border-slate-200 bg-slate-50 px-4 text-base focus:border-primary focus:bg-white focus:outline-none',
+    button: 'mt-2 min-h-12 rounded-2xl bg-primary text-[15px] font-bold text-white disabled:opacity-60',
   }
   : {
     title: 'text-2xl font-bold',
@@ -34,7 +34,7 @@ const UI = isApp
 
 // 앱의 로그인은 첫 화면이라 웹 헤더 없이 화면 전체를 쓴다 (상태바 · 제스처 바만큼 비켜서)
 const AppLoginScreen = ({ children }) => (
-  <div className="min-h-screen bg-white px-6 pt-[calc(env(safe-area-inset-top)+3rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)]">
+  <div className="app-compact-content min-h-screen bg-white px-5 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)]">
     <div className="mx-auto grid max-w-sm gap-6">
       <img src={jimgoLogo} alt="JIMGO 짐고" className="h-9 w-auto justify-self-start" />
       {children}

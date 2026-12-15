@@ -8,9 +8,9 @@ const AppDriverOnlyNotice = () => {
   const { loginState, doLogout } = useCustomLogin()
 
   return (
-    <div className="flex min-h-screen flex-col bg-white px-6 pt-[calc(env(safe-area-inset-top)+4rem)] pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
+    <div className="app-compact-content flex min-h-screen flex-col bg-white px-5 pt-[calc(env(safe-area-inset-top)+2.5rem)] pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
       <img src={jimgoLogo} alt="JIMGO 짐고" className="h-9 w-auto self-start" />
-      <h1 className="mt-10 text-2xl leading-snug font-extrabold text-slate-900">
+      <h1 className="mt-6 text-xl leading-snug font-extrabold text-slate-900">
         기사 전용 앱이에요
       </h1>
       <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
@@ -21,7 +21,7 @@ const AppDriverOnlyNotice = () => {
       <button
         type="button"
         onClick={doLogout}
-        className="mt-auto h-14 w-full rounded-2xl bg-primary text-base font-bold text-white"
+        className="mt-auto min-h-12 w-full rounded-2xl bg-primary text-base font-bold text-white"
       >
         로그아웃하고 기사 계정으로 로그인
       </button>

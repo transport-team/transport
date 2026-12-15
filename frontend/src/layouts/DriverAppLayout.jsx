@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import NotificationBell from '../components/common/NotificationBell'
 import AppTopBar from './AppTopBar'
@@ -48,22 +48,25 @@ const DriverAppLayout = () => {
   const navigate = useNavigate()
   const path = normalizePath(pathname)
   const isTabPage = isTabPath(path)
+  const mainRef = useRef(null)
 
   // 화면이 바뀌면 맨 위부터 (앱처럼) — 같은 화면 안의 탭 · 필터(?tab=)는 그대로
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo(0, 0)
+    mainRef.current?.scrollTo(0, 0)
   }, [pathname])
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className={`${isTabPage ? 'driver-app-tab-shell' : 'min-h-screen'} bg-slate-50`}>
       <AppTopBar
         backTo={isTabPage ? null : parentPathOf(path)}
         right={<NotificationBell onNavigate={(shipmentId) => navigate(`/driver/dispatches/${shipmentId}`)} />}
       />
 
       <main
-        className={`mx-auto w-full min-w-0 max-w-3xl px-4 pt-4 ${isTabPage
-          ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
+        ref={mainRef}
+        className={`app-compact-content mx-auto w-full min-w-0 max-w-3xl px-4 pt-3 ${isTabPage
+          ? 'driver-app-tab-content pb-3'
           : 'pb-[calc(1.5rem+env(safe-area-inset-bottom))]'}`}
       >
         <Outlet />
@@ -72,7 +75,7 @@ const DriverAppLayout = () => {
       {isTabPage && (
         <nav
           aria-label="기사 메뉴"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
+          className="driver-app-tab-nav z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"
         >
           <ul className="mx-auto grid max-w-3xl grid-cols-5">
             {TABS.map((tab) => (
@@ -80,7 +83,7 @@ const DriverAppLayout = () => {
                 <NavLink
                   to={tab.to}
                   end
-                  className={({ isActive }) => `flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] ${isActive
+                  className={({ isActive }) => `flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${isActive
                     ? 'font-bold text-primary'
                     : 'font-medium text-slate-500'}`}
                 >

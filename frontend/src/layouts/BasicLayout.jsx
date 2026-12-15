@@ -9,7 +9,7 @@ const BasicLayout = ({ children }) => {
     return (
       <div className="min-h-screen bg-white">
         <AppTopBar backTo="/driver" />
-        <main className="mx-auto w-full min-w-0 max-w-3xl px-5 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))]">{children}</main>
+        <main className="app-compact-content mx-auto w-full min-w-0 max-w-3xl px-4 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))]">{children}</main>
       </div>
     )
   }

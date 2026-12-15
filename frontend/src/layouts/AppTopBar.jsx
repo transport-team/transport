@@ -13,8 +13,8 @@ const AppTopBar = ({ backTo, right }) => {
   const goBack = () => (location.key !== 'default' ? navigate(-1) : navigate(backTo, { replace: true }))
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-3">
+    <header className="app-top-bar sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <div className="mx-auto flex h-12 max-w-3xl items-center gap-2 px-3">
         {backTo ? (
           <button
             type="button"
@@ -27,8 +27,8 @@ const AppTopBar = ({ backTo, right }) => {
             뒤로
           </button>
         ) : (
-          <Link to="/driver" aria-label="JIMGO 짐고 홈으로" className="inline-flex items-center rounded-lg pl-1">
-            <img src={jimgoLogo} alt="JIMGO 짐고" className="block h-7 w-auto" />
+          <Link to="/driver" aria-label="JIMGO 짐고 홈으로" className="inline-flex min-h-11 items-center rounded-lg pl-1">
+            <img src={jimgoLogo} alt="JIMGO 짐고" className="block h-6 w-auto" />
           </Link>
         )}
         <div className="ml-auto flex items-center">{right}</div>

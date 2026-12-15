@@ -12,7 +12,7 @@ const AppBottomAction = ({ children }) => {
   return createPortal(
     <>
       <div aria-hidden="true" className="h-20" />
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md">
+      <div className="app-fixed-action fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md">
         <div className="mx-auto max-w-3xl">{children}</div>
       </div>
     </>,
