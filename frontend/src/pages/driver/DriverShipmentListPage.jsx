@@ -116,8 +116,8 @@ const DriverShipmentListPage = () => {
 
       {/* 앱(JIMGO 기사) 필터: 신청 가능 여부는 가로로 넘기는 칩, 차종 · 상차일은 한 줄 */}
       {isApp && (
-        <div className="-mx-4 grid gap-2">
-          <div role="group" aria-label="신청 가능 여부" className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <div className="grid min-w-0 gap-2">
+          <div role="group" aria-label="신청 가능 여부" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
             {AVAILABILITY_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -132,7 +132,7 @@ const DriverShipmentListPage = () => {
               </button>
             ))}
           </div>
-          <div className="flex gap-2 px-4">
+          <div className="flex gap-2">
             <select
               aria-label="요청 차종"
               value={vehicleTypeFilter}
@@ -170,7 +170,7 @@ const DriverShipmentListPage = () => {
               </button>
             )}
           </div>
-          {vehicleTypeError && <p className="px-4 text-xs text-red-600">차종 목록을 불러오지 못했습니다.</p>}
+          {vehicleTypeError && <p className="text-xs text-red-600">차종 목록을 불러오지 못했습니다.</p>}
         </div>
       )}
 

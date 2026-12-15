@@ -12,7 +12,10 @@ const toForm = (profile) => ({
   certifications: profile.certifications || '',
 })
 
-const DriverProfileSection = () => {
+const DriverProfileSection = ({ appMember }) => {
+  // 앱 내 정보에서만 회원 기본 정보를 기사 정보 카드에 함께 표시한다.
+  const appProfile = Boolean(appMember)
+  const actionClass = appProfile ? 'min-h-9 whitespace-nowrap px-2 py-1.5' : 'px-3 py-2'
   const [profile, setProfile] = useState(null)
   const [form, setForm] = useState(null)
   const [editing, setEditing] = useState(false)
@@ -73,19 +76,19 @@ const DriverProfileSection = () => {
 
   return (
     <section className="rounded-lg border border-gray-200 bg-white p-4 text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className={appProfile ? "flex flex-wrap items-center justify-between gap-2" : "flex flex-wrap items-center justify-between gap-3"}>
+        <div className={appProfile ? "shrink-0" : undefined}>
           <h2 className="font-semibold text-gray-900">기사 정보</h2>
-          <p className="mt-1 text-xs text-gray-500">면허, 경력, 보유 자격증명을 확인하고 수정할 수 있어요.</p>
+          {!appProfile && <p className="mt-1 text-xs text-gray-500">면허, 경력, 보유 자격증명을 확인하고 수정할 수 있어요.</p>}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className={appProfile ? "flex flex-nowrap items-center gap-1.5" : "flex flex-wrap gap-2"}>
           <button type="button" onClick={() => setShowReviews(true)} disabled={!profile}
-            className="rounded-lg border border-blue-600 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50">
+            className={`rounded-lg border border-blue-600 ${actionClass} text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50`}>
             ★ 내 리뷰 보기
           </button>
           {profile && !editing && (
             <button type="button" onClick={startEditing}
-              className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+              className={`rounded-lg bg-blue-700 ${actionClass} text-xs font-semibold text-white hover:bg-blue-800`}>
               정보 수정
             </button>
           )}
@@ -94,12 +97,22 @@ const DriverProfileSection = () => {
       {!profile && !error && <p className="mt-4 text-gray-500">기사 정보를 불러오는 중...</p>}
       {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-red-700">{error}</p>}
       {notice && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-emerald-800">{notice}</p>}
-      {profile && !editing && (
-        <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-3 border-t border-gray-100 pt-4">
-          <dt className="text-gray-500">면허 종류</dt><dd className="font-medium text-gray-900">{profile.licenseType || '-'}</dd>
-          <dt className="text-gray-500">경력</dt><dd className="font-medium text-gray-900">{profile.careerYears}년</dd>
-          <dt className="text-gray-500">보유 자격증</dt><dd className="whitespace-pre-wrap break-words font-medium text-gray-900">{profile.certifications || '미등록'}</dd>
-          <dt className="text-gray-500">기사 상태</dt><dd className="font-medium text-gray-900">{STATUS_LABEL[profile.status] || profile.status}</dd>
+      {(appProfile || (profile && !editing)) && (
+        <dl className={appProfile ? "mt-3 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 border-t border-gray-100 pt-3" : "mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-3 border-t border-gray-100 pt-4"}>
+          {appProfile && (
+            <>
+              <dt className="text-gray-500">이름</dt><dd className="break-words font-medium text-gray-900">{appMember.name}</dd>
+              <dt className="text-gray-500">이메일</dt><dd className="break-all font-medium text-gray-900">{appMember.email}</dd>
+            </>
+          )}
+          {profile && !editing && (
+            <>
+              <dt className="text-gray-500">면허 종류</dt><dd className="font-medium text-gray-900">{profile.licenseType || '-'}</dd>
+              <dt className="text-gray-500">경력</dt><dd className="font-medium text-gray-900">{profile.careerYears}년</dd>
+              <dt className="text-gray-500">보유 자격증</dt><dd className="whitespace-pre-wrap break-words font-medium text-gray-900">{profile.certifications || '미등록'}</dd>
+              <dt className="text-gray-500">기사 상태</dt><dd className="font-medium text-gray-900">{STATUS_LABEL[profile.status] || profile.status}</dd>
+            </>
+          )}
         </dl>
       )}
       {profile && editing && form && (
